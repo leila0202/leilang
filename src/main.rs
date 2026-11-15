@@ -38,7 +38,7 @@ enum TokenKind {
     Unknown(String),
     Op(OpKind),
     Type(TypeKind),
-    Colon,
+    Comma,
     Ident(String),
     Space,
     Keyword(String),
@@ -78,7 +78,7 @@ fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
             }
 
             ',' => {
-                Token { kind: TokenKind::Colon, row: row_old, col: col_old }
+                Token { kind: TokenKind::Comma, row: row_old, col: col_old }
             }
 
             '"' => {
