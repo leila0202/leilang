@@ -285,6 +285,15 @@ fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 final_digit = c.to_string();
                 loop {
                     if let Some(digit) = lexer.iter.peek() {
+                        if !digit.is_digit(10) {
+                            if digit == &'.' {
+                                is_float = true;
+                                dot_count += 1;
+                            } else {
+                                break;
+                            }
+                        }
+
                         if dot_count > 1 {
                             eprintln!(
                                 "\x1b[31mError:\x1b[0m {}:{}:{} wrong formated float {}",
@@ -293,19 +302,13 @@ fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                                 col_old + final_digit.len() - 1,
                                 final_digit
                             );
+                            lexer.iter.next();
+                            lexer.col += final_digit.len() - 1;
                             return Token {
                                 kind: TokenKind::Error,
                                 row: row_old,
                                 col: col_old,
                             };
-                        }
-                        if !digit.is_digit(10) {
-                            if digit == &'.' {
-                                is_float = true;
-                                dot_count += 1;
-                            } else {
-                                break;
-                            }
                         }
 
                         final_digit += &digit.to_string();
