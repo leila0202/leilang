@@ -65,6 +65,8 @@ struct Token {
 const KEYWORDS: [&str;7] = ["int", "float", "if", "while", "for", "return", "char"];
 
 
+
+
 fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
     let row_old = lexer.row;
     let col_old = lexer.col;
@@ -73,7 +75,7 @@ fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
         
         lexer.col += 1;
         match c {
-            ' ' => {
+            ' ' | '\r' => {
                 token_next(lexer, filepath)
             }
 
@@ -114,23 +116,13 @@ fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 Token { kind: TokenKind::CSquare, row: row_old, col: col_old }
             }
 
-            '\r'  => {
-                if lexer.iter.peek() == Some(&'\n') {
-                    lexer.iter.next();
-                    lexer.row += 1;
-                    lexer.col =  1;
-                        Token {
-                            kind: TokenKind::Newline,
-                            row: row_old,
-                            col: col_old
-                        }
-                } else {
-                    eprintln!("\x1b[31mError:\x1b[0m {}:{}:{}: invalid Newline token", filepath, row_old, col_old);
-                    Token {
-                            kind: TokenKind::Error,
-                            row: row_old,
-                            col: col_old
-                        }
+            '\n' => {
+                lexer.row += 1;
+                lexer.col = 1;
+                Token {
+                    kind: TokenKind::Newline,
+                    row: row_old,
+                    col: col_old
                 }
             }
 
