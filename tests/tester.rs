@@ -1,6 +1,5 @@
 use std::env;
 use std::fmt::Write;
-use std::fmt::format;
 use std::fs::read_dir;
 use std::fs::read_to_string;
 use std::fs::write;
@@ -8,7 +7,7 @@ use std::iter::zip;
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::process::exit;
+
 
 use leilang::tokenizer::*;
 
@@ -42,7 +41,7 @@ fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let mut update = false;
     let mut stage = None;
-    let mut filter: String = "".to_owned();
+    let mut filter: String = String::new();
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--update" | "-u" => {
@@ -51,14 +50,16 @@ fn main() -> ExitCode {
 
             "--stage" | "-s" => {
                 stage = args.next();
-                if stage == None {
+                if stage.as_ref().is_none_or(|s| s.starts_with('-')){
                     eprintln!("Error: No stage was provided!");
+                    return ExitCode::FAILURE;
                 }
             }
 
             other => {
                 if other.starts_with("-") {
                     eprintln!("Error: Unknown Flag {}", other);
+                    return ExitCode::FAILURE;
                 } else {
                     filter = other.to_owned();
                 }
@@ -66,7 +67,7 @@ fn main() -> ExitCode {
         }
     }
     let mut failed_tests: Vec<String> = vec![];
-    let mut result: String = "".to_string();
+    let mut result: String = String::new();
     let mut fail = false;
     for file in read_dir(Path::new(DIR_PATH)).unwrap() {
         let mut filepath = file.unwrap().path();
@@ -77,13 +78,13 @@ fn main() -> ExitCode {
         }
         failed_tests.push(format!(
             "-----------------Testcase {}----------------",
-            Path::new(&filepath).file_name().unwrap().to_str().unwrap()
+            filepath.file_name().unwrap().display()
         ));
 
         let found = filepath.try_exists();
             if !found.unwrap() {
-                eprintln!("not found");
                 fail = true;
+                failed_tests.push(format!("Error: {} is not a valid file", filepath.display()));
                 break;
             }
 
@@ -123,11 +124,11 @@ fn main() -> ExitCode {
                 }
             }
         }
-        if !expected_path.exists() || update {
-            println!("INFO: Updating {:?}", expected_path);
+        let expected_path = expected_path.into_string().unwrap().replace("\\", "/");
+        if !Path::new(&expected_path).exists() || update {
+            println!("INFO: Updating {}", expected_path);
             write(&expected_path, &result).unwrap();
         }
-        let expected_path = expected_path.into_string().unwrap().replace("\\", "/");
         let expected = read_to_string(&expected_path).unwrap();
         let mut err_msg: Vec<String> = vec![];
         
@@ -145,9 +146,6 @@ fn main() -> ExitCode {
                     ));
                 }
             }
-
-            println!("Error msg: {:?}", err_msg);
-
             failed_tests.append(&mut err_msg);
         } else {
             failed_tests.push(format!("Success"));
