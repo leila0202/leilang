@@ -1,0 +1,5 @@
+Ident("test") located at ./tests/lexer/inputs/newline.lei:1:1
+Newline located at ./tests/lexer/inputs/newline.lei:1:6
+Ident("soeijfosef") located at ./tests/lexer/inputs/newline.lei:2:1
+Newline located at ./tests/lexer/inputs/newline.lei:2:12
+Ident("soeijfosef") located at ./tests/lexer/inputs/newline.lei:3:1

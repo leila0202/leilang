@@ -4,3 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+
+[lib]
+test = false
+doctest = false
+
+[[bin]]
+name = "leilang"
+test = false
+
+[[test]]
+name = "tester"
+path = "tests/tester.rs"
+harness = false

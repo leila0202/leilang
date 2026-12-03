@@ -1,5 +1,0 @@
-Keyword("float") located at ./tests/invalid_float.lei:1:1
-Ident("bad") located at ./tests/invalid_float.lei:1:7
-Op(Assign) located at ./tests/invalid_float.lei:1:11
-Error located at ./tests/invalid_float.lei:1:13
-Type(Int(56)) located at ./tests/invalid_float.lei:1:18

@@ -1,0 +1,174 @@
+use std::env;
+use std::fmt::Write;
+use std::fmt::format;
+use std::fs::read_dir;
+use std::fs::read_to_string;
+use std::fs::write;
+use std::iter::zip;
+use std::path::Path;
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::process::exit;
+
+use leilang::tokenizer::*;
+
+macro_rules! base_path {
+    () => {
+        "./tests"
+    };
+}
+
+macro_rules! lexer_path {
+    () => {
+        "lexer"
+    };
+}
+
+macro_rules! src_path {
+    () => {
+        "inputs"
+    };
+}
+
+macro_rules! expected_path {
+    () => {
+        "expected"
+    };
+}
+
+const DIR_PATH: &'static str = concat!(base_path!(), "/", lexer_path!(), "/", src_path!());
+
+fn main() -> ExitCode {
+    let mut args = env::args().skip(1);
+    let mut update = false;
+    let mut stage = None;
+    let mut filter: String = "".to_owned();
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--update" | "-u" => {
+                update = true;
+            }
+
+            "--stage" | "-s" => {
+                stage = args.next();
+                if stage == None {
+                    eprintln!("Error: No stage was provided!");
+                }
+            }
+
+            other => {
+                if other.starts_with("-") {
+                    eprintln!("Error: Unknown Flag {}", other);
+                } else {
+                    filter = other.to_owned();
+                }
+            }
+        }
+    }
+    let mut failed_tests: Vec<String> = vec![];
+    let mut result: String = "".to_string();
+    let mut fail = false;
+    for file in read_dir(Path::new(DIR_PATH)).unwrap() {
+        let mut filepath = file.unwrap().path();
+        if filter != "" {
+            filepath.set_file_name(&filter);
+            filepath.set_extension("lei");
+            
+        }
+        failed_tests.push(format!(
+            "-----------------Testcase {}----------------",
+            Path::new(&filepath).file_name().unwrap().to_str().unwrap()
+        ));
+
+        let found = filepath.try_exists();
+            if !found.unwrap() {
+                eprintln!("not found");
+                fail = true;
+                break;
+            }
+
+        let mut expected_path = PathBuf::from(
+            filepath
+                .to_string_lossy()
+                .replace(src_path!(), expected_path!()),
+        );
+        expected_path.set_extension("expected");
+
+        if filepath.extension().unwrap().to_str() != Some("lei") {
+            continue;
+        }
+        let filepath = filepath.into_string().unwrap().replace("\\", "/");
+
+        let content = read_to_string(&filepath).unwrap();
+        let content = content.trim();
+        let mut lexer = Lexer {
+            iter: content.chars().peekable(),
+            col: 1,
+            row: 1,
+        };
+
+        loop {
+            let token = token_next(&mut lexer, &filepath);
+            match token.kind {
+                TokenKind::Eof => {
+                    break;
+                }
+                _ => {
+                    writeln!(
+                        result,
+                        "{:?} located at {}:{}:{}",
+                        token.kind, filepath, token.row, token.col
+                    )
+                    .unwrap();
+                }
+            }
+        }
+        if !expected_path.exists() || update {
+            println!("INFO: Updating {:?}", expected_path);
+            write(&expected_path, &result).unwrap();
+        }
+        let expected_path = expected_path.into_string().unwrap().replace("\\", "/");
+        let expected = read_to_string(&expected_path).unwrap();
+        let mut err_msg: Vec<String> = vec![];
+        
+
+        if result != expected {
+            fail = true;
+            let lines = zip(result.lines(), expected.lines());
+            let mut i = 0;
+            for (a, b) in lines {
+                i += 1;
+                if a != b {
+                    err_msg.push(format!(
+                        "\n\x1b[31mError:\x1b[0m {}:{}:{} expected: \n \"{}\" but got \n \"{}\"\n",
+                        &expected_path, i, 1, b, a
+                    ));
+                }
+            }
+
+            println!("Error msg: {:?}", err_msg);
+
+            failed_tests.append(&mut err_msg);
+        } else {
+            failed_tests.push(format!("Success"));
+        }
+
+        result.clear();
+        if filter != "" {
+            break;
+        }
+    }
+    if !failed_tests.is_empty() {
+        for test in failed_tests.iter() {
+            eprintln!("{}", test);
+        }
+        if fail {
+            ExitCode::FAILURE
+        } else {
+            ExitCode::SUCCESS
+        }
+    }
+    else {
+        ExitCode::SUCCESS
+    }
+}
