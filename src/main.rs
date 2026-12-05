@@ -1,8 +1,7 @@
+use leilang::tokenizer::*;
 use std::env;
 use std::fs::read_to_string;
 use std::process::exit;
-use leilang::tokenizer::*;
-
 
 fn main() {
     let args: Vec<String> = env::args().collect();
