@@ -8,3 +8,4 @@ Comma located at ./tests/lexer/inputs/delimiter.lei:1:7
 Quote located at ./tests/lexer/inputs/delimiter.lei:1:8
 DQuote located at ./tests/lexer/inputs/delimiter.lei:1:9
 Quote located at ./tests/lexer/inputs/delimiter.lei:1:10
+Eof located at ./tests/lexer/inputs/delimiter.lei:1:11

@@ -6,3 +6,4 @@ Ident("pi_value") located at ./tests/lexer/inputs/controll_while.lei:2:4
 Newline located at ./tests/lexer/inputs/controll_while.lei:2:12
 Keyword("for") located at ./tests/lexer/inputs/controll_while.lei:3:1
 Keyword("return") located at ./tests/lexer/inputs/controll_while.lei:3:5
+Eof located at ./tests/lexer/inputs/controll_while.lei:3:11

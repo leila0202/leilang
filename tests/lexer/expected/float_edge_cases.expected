@@ -11,3 +11,4 @@ Error located at ./tests/lexer/inputs/float_edge_cases.lei:4:1
 Type(Int(5)) located at ./tests/lexer/inputs/float_edge_cases.lei:4:4
 Newline located at ./tests/lexer/inputs/float_edge_cases.lei:4:6
 Error located at ./tests/lexer/inputs/float_edge_cases.lei:5:1
+Eof located at ./tests/lexer/inputs/float_edge_cases.lei:5:4

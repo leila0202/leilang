@@ -9,3 +9,4 @@ Op(Le) located at ./tests/lexer/inputs/ops2.lei:1:14
 Op(Eq) located at ./tests/lexer/inputs/ops2.lei:1:16
 Op(Neq) located at ./tests/lexer/inputs/ops2.lei:1:18
 Op(Neg) located at ./tests/lexer/inputs/ops2.lei:1:20
+Eof located at ./tests/lexer/inputs/ops2.lei:1:21

@@ -100,28 +100,23 @@ fn main() -> ExitCode {
 
         let content = read_to_string(&filepath).unwrap();
         let content = content.trim();
-        let mut lexer = Lexer {
+        let lexer = Lexer {
             iter: content.chars().peekable(),
             col: 1,
             row: 1,
         };
 
-        loop {
-            let token = token_next(&mut lexer, &filepath);
-            match token.kind {
-                TokenKind::Eof => {
-                    break;
-                }
-                _ => {
-                    writeln!(
-                        result,
-                        "{:?} located at {}:{}:{}",
-                        token.kind, filepath, token.row, token.col
-                    )
-                    .unwrap();
-                }
-            }
+        let tokens = tokenize(lexer, &filepath);
+
+        for token in tokens {
+            writeln!(
+                result,
+                "{:?} located at {}:{}:{}",
+                token.kind, filepath, token.row, token.col
+            )
+            .unwrap();
         }
+
         let expected_path = expected_path.into_string().unwrap().replace("\\", "/");
         if !Path::new(&expected_path).exists() || update {
             println!("INFO: Updating {}", expected_path);
@@ -140,6 +135,23 @@ fn main() -> ExitCode {
                     err_msg.push(format!(
                         "\n\x1b[31mError:\x1b[0m {}:{}:{} expected: \n \"{}\" but got \n \"{}\"\n",
                         expected_path, i, 1, b, a
+                    ));
+                }
+            }
+            if result.lines().count() > expected.lines().count() {
+                for line in result.lines().skip(expected.lines().count()) {
+                    i += 1;
+                    err_msg.push(format!(
+                        "\n\x1b[31mError:\x1b[0m {}:{}:{} expected: \n nothing but got \n \"{}\"\n",
+                        expected_path, i, 1, line
+                    ));
+                }
+            } else if expected.lines().count() > result.lines().count() {
+                for line in expected.lines().skip(result.lines().count()) {
+                    i += 1;
+                    err_msg.push(format!(
+                        "\n\x1b[31mError:\x1b[0m {}:{}:{} expected: \n \"{}\" but got \n nothing\n",
+                        expected_path, i, 1, line
                     ));
                 }
             }

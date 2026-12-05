@@ -12,3 +12,4 @@ Keyword("float") located at ./tests/lexer/inputs/numbers_advanced.lei:3:1
 Ident("b") located at ./tests/lexer/inputs/numbers_advanced.lei:3:7
 Op(Assign) located at ./tests/lexer/inputs/numbers_advanced.lei:3:9
 Type(Float(0.5)) located at ./tests/lexer/inputs/numbers_advanced.lei:3:11
+Eof located at ./tests/lexer/inputs/numbers_advanced.lei:3:14

@@ -12,3 +12,4 @@ Keyword("char") located at ./tests/lexer/inputs/decl_assign.lei:3:1
 Ident("initial") located at ./tests/lexer/inputs/decl_assign.lei:3:6
 Op(Assign) located at ./tests/lexer/inputs/decl_assign.lei:3:14
 Type(Int(65)) located at ./tests/lexer/inputs/decl_assign.lei:3:16
+Eof located at ./tests/lexer/inputs/decl_assign.lei:3:18

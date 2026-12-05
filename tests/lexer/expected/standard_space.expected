@@ -5,3 +5,4 @@ Type(Int(20)) located at ./tests/lexer/inputs/standard_space.lei:1:38
 Newline located at ./tests/lexer/inputs/standard_space.lei:1:40
 Keyword("char") located at ./tests/lexer/inputs/standard_space.lei:2:1
 Type(Int(222)) located at ./tests/lexer/inputs/standard_space.lei:2:6
+Eof located at ./tests/lexer/inputs/standard_space.lei:2:9

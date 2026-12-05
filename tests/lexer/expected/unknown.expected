@@ -20,3 +20,4 @@ Op(Assign) located at ./tests/lexer/inputs/unknown.lei:4:12
 Type(Int(1)) located at ./tests/lexer/inputs/unknown.lei:4:14
 Newline located at ./tests/lexer/inputs/unknown.lei:4:15
 CCurly located at ./tests/lexer/inputs/unknown.lei:5:1
+Eof located at ./tests/lexer/inputs/unknown.lei:5:2

@@ -14,3 +14,4 @@ Ident("single") located at ./tests/lexer/inputs/quotes.lei:2:12
 Ident("quoted") located at ./tests/lexer/inputs/quotes.lei:2:19
 Ident("text") located at ./tests/lexer/inputs/quotes.lei:2:26
 Quote located at ./tests/lexer/inputs/quotes.lei:2:30
+Eof located at ./tests/lexer/inputs/quotes.lei:2:31

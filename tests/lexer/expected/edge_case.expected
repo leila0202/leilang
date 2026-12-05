@@ -13,3 +13,4 @@ Type(Int(99)) located at ./tests/lexer/inputs/edge_case.lei:3:24
 Newline located at ./tests/lexer/inputs/edge_case.lei:3:26
 Ident("whileiffor") located at ./tests/lexer/inputs/edge_case.lei:4:1
 Ident("returnchar") located at ./tests/lexer/inputs/edge_case.lei:4:12
+Eof located at ./tests/lexer/inputs/edge_case.lei:4:22

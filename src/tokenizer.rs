@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum OpKind {
     Assign,
     Add,
@@ -18,7 +18,7 @@ pub enum OpKind {
     Le,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum TypeKind {
     Int(i64),
     Float(f64),
@@ -26,7 +26,7 @@ pub enum TypeKind {
     String(String),
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum TokenKind {
     Eof,
     Error,
@@ -47,7 +47,7 @@ pub enum TokenKind {
     Quote,
     DQuote,
 }
-
+#[derive(Clone, Debug, PartialEq)]
 pub struct Token {
     pub kind: TokenKind,
     pub row: usize,
@@ -64,94 +64,108 @@ pub const KEYWORDS: &[&str] = &[
     "int", "float", "if", "while", "for", "return", "char", "string",
 ];
 
+pub fn tokenize(mut lexer: Lexer, filepath: &String) -> Vec<Token> {
+    let mut tokens = vec![];
+    loop {
+        let token = token_next(&mut lexer, filepath);
+
+        let is_eof = token.kind == TokenKind::Eof;
+        tokens.push(token);
+        if is_eof {
+            break;
+        }
+    }
+    tokens
+}
+
+fn lex_number(
+    lexer: &mut Lexer,
+    filepath: &String,
+    row_old: usize,
+    col_old: usize,
+    c: char,
+) -> TokenKind {
+    let mut is_float = false;
+    let mut dot_count = 0;
+    let mut final_digit;
+    final_digit = c.to_string();
+    while let Some(digit) = lexer.iter.peek() {
+        if !digit.is_ascii_digit() {
+            if digit == &'.' {
+                is_float = true;
+                dot_count += 1;
+            } else {
+                break;
+            }
+        }
+
+        if dot_count > 1 {
+            eprintln!(
+                "\x1b[31mError:\x1b[0m {}:{}:{} wrong formated float {}",
+                filepath,
+                row_old,
+                col_old + final_digit.len() - 1,
+                final_digit
+            );
+            lexer.iter.next();
+            lexer.col += final_digit.len() - 1;
+            return TokenKind::Error;
+        }
+
+        final_digit += &digit.to_string();
+
+        lexer.iter.next();
+    }
+    lexer.col += final_digit.len() - 1;
+
+    let mut digit_kind = TypeKind::Float(final_digit.parse::<f64>().unwrap());
+
+    if !is_float {
+        digit_kind = TypeKind::Int(final_digit.parse::<i64>().unwrap());
+    }
+    TokenKind::Type(digit_kind)
+}
+
 pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
     let row_old = lexer.row;
     let col_old = lexer.col;
 
     if let Some(c) = lexer.iter.next() {
         lexer.col += 1;
-        match c {
-            ' ' | '\r' => token_next(lexer, filepath),
+        let kind = match c {
+            ' ' | '\r' => return token_next(lexer, filepath),
 
-            ',' => Token {
-                kind: TokenKind::Comma,
-                row: row_old,
-                col: col_old,
-            },
+            ',' => TokenKind::Comma,
 
-            '"' => Token {
-                kind: TokenKind::DQuote,
-                row: row_old,
-                col: col_old,
-            },
+            '"' => TokenKind::DQuote,
 
-            '\'' => Token {
-                kind: TokenKind::Quote,
-                row: row_old,
-                col: col_old,
-            },
+            '\'' => TokenKind::Quote,
 
-            '(' => Token {
-                kind: TokenKind::OParen,
-                row: row_old,
-                col: col_old,
-            },
+            '(' => TokenKind::OParen,
 
-            ')' => Token {
-                kind: TokenKind::CParen,
-                row: row_old,
-                col: col_old,
-            },
+            ')' => TokenKind::CParen,
 
-            '{' => Token {
-                kind: TokenKind::OCurly,
-                row: row_old,
-                col: col_old,
-            },
+            '{' => TokenKind::OCurly,
 
-            '}' => Token {
-                kind: TokenKind::CCurly,
-                row: row_old,
-                col: col_old,
-            },
+            '}' => TokenKind::CCurly,
 
-            '[' => Token {
-                kind: TokenKind::OSquare,
-                row: row_old,
-                col: col_old,
-            },
+            '[' => TokenKind::OSquare,
 
-            ']' => Token {
-                kind: TokenKind::CSquare,
-                row: row_old,
-                col: col_old,
-            },
+            ']' => TokenKind::CSquare,
 
             '\n' => {
                 lexer.row += 1;
                 lexer.col = 1;
-                Token {
-                    kind: TokenKind::Newline,
-                    row: row_old,
-                    col: col_old,
-                }
+                TokenKind::Newline
             }
 
             '<' => {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::Le),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Le)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Lt),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Lt)
                 }
             }
 
@@ -159,17 +173,9 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::Ge),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Ge)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Gt),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Gt)
                 }
             }
 
@@ -177,17 +183,9 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::Neq),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Neq)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Neg),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Neg)
                 }
             }
 
@@ -195,17 +193,9 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::Eq),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Eq)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Assign),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Assign)
                 }
             }
 
@@ -213,17 +203,9 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::AddAssign),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::AddAssign)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Add),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Add)
                 }
             }
 
@@ -231,17 +213,9 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::SubAssign),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::SubAssign)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Sub),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Sub)
                 }
             }
 
@@ -249,17 +223,9 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::MulAssign),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::MulAssign)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Mul),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Mul)
                 }
             }
 
@@ -267,69 +233,13 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 if lexer.iter.peek() == Some(&'=') {
                     lexer.iter.next();
                     lexer.col += 1;
-                    Token {
-                        kind: TokenKind::Op(OpKind::DivAssign),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::DivAssign)
                 } else {
-                    Token {
-                        kind: TokenKind::Op(OpKind::Div),
-                        row: row_old,
-                        col: col_old,
-                    }
+                    TokenKind::Op(OpKind::Div)
                 }
             }
 
-            '0'..='9' => {
-                let mut is_float = false;
-                let mut dot_count = 0;
-                let mut final_digit;
-                final_digit = c.to_string();
-                while let Some(digit) = lexer.iter.peek() {
-                    if !digit.is_ascii_digit() {
-                        if digit == &'.' {
-                            is_float = true;
-                            dot_count += 1;
-                        } else {
-                            break;
-                        }
-                    }
-
-                    if dot_count > 1 {
-                        eprintln!(
-                            "\x1b[31mError:\x1b[0m {}:{}:{} wrong formated float {}",
-                            filepath,
-                            row_old,
-                            col_old + final_digit.len() - 1,
-                            final_digit
-                        );
-                        lexer.iter.next();
-                        lexer.col += final_digit.len() - 1;
-                        return Token {
-                            kind: TokenKind::Error,
-                            row: row_old,
-                            col: col_old,
-                        };
-                    }
-
-                    final_digit += &digit.to_string();
-
-                    lexer.iter.next();
-                }
-                lexer.col += final_digit.len() - 1;
-
-                let mut digit_kind = TypeKind::Float(final_digit.parse::<f64>().unwrap());
-
-                if !is_float {
-                    digit_kind = TypeKind::Int(final_digit.parse::<i64>().unwrap());
-                }
-                Token {
-                    kind: TokenKind::Type(digit_kind),
-                    row: row_old,
-                    col: col_old,
-                }
-            }
+            '0'..='9' => lex_number(lexer, filepath, row_old, col_old, c),
 
             'A'..='Z' | 'a'..='z' | '_' => {
                 let mut final_char;
@@ -344,23 +254,18 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 }
 
                 lexer.col += final_char.len() - 1;
-                let kind = if KEYWORDS.contains(&final_char.as_str()) {
+                if KEYWORDS.contains(&final_char.as_str()) {
                     TokenKind::Keyword(final_char)
                 } else {
                     TokenKind::Ident(final_char)
-                };
-
-                Token {
-                    kind,
-                    row: row_old,
-                    col: col_old,
                 }
             }
-            _ => Token {
-                kind: TokenKind::Unknown(c.to_string()),
-                row: row_old,
-                col: col_old,
-            },
+            _ => TokenKind::Unknown(c.to_string()),
+        };
+        Token {
+            kind,
+            row: row_old,
+            col: col_old,
         }
     } else {
         Token {

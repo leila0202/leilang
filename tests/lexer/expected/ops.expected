@@ -29,3 +29,4 @@ Newline located at ./tests/lexer/inputs/ops.lei:14:2
 Op(Le) located at ./tests/lexer/inputs/ops.lei:15:1
 Newline located at ./tests/lexer/inputs/ops.lei:15:3
 Op(Ge) located at ./tests/lexer/inputs/ops.lei:16:1
+Eof located at ./tests/lexer/inputs/ops.lei:16:3

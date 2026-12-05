@@ -7,3 +7,4 @@ Type(Int(4)) located at ./tests/lexer/inputs/float_int.lei:2:11
 Newline located at ./tests/lexer/inputs/float_int.lei:2:12
 Keyword("float") located at ./tests/lexer/inputs/float_int.lei:3:1
 Type(Float(44.44)) located at ./tests/lexer/inputs/float_int.lei:3:7
+Eof located at ./tests/lexer/inputs/float_int.lei:3:12
