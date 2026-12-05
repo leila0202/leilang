@@ -8,7 +8,6 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-
 use leilang::tokenizer::*;
 
 macro_rules! base_path {
@@ -35,7 +34,7 @@ macro_rules! expected_path {
     };
 }
 
-const DIR_PATH: &'static str = concat!(base_path!(), "/", lexer_path!(), "/", src_path!());
+const DIR_PATH: &str = concat!(base_path!(), "/", lexer_path!(), "/", src_path!());
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
@@ -50,7 +49,7 @@ fn main() -> ExitCode {
 
             "--stage" | "-s" => {
                 stage = args.next();
-                if stage.as_ref().is_none_or(|s| s.starts_with('-')){
+                if stage.as_ref().is_none_or(|s| s.starts_with('-')) {
                     eprintln!("Error: No stage was provided!");
                     return ExitCode::FAILURE;
                 }
@@ -71,10 +70,9 @@ fn main() -> ExitCode {
     let mut fail = false;
     for file in read_dir(Path::new(DIR_PATH)).unwrap() {
         let mut filepath = file.unwrap().path();
-        if filter != "" {
+        if !filter.is_empty() {
             filepath.set_file_name(&filter);
             filepath.set_extension("lei");
-            
         }
         failed_tests.push(format!(
             "-----------------Testcase {}----------------",
@@ -82,11 +80,11 @@ fn main() -> ExitCode {
         ));
 
         let found = filepath.try_exists();
-            if !found.unwrap() {
-                fail = true;
-                failed_tests.push(format!("Error: {} is not a valid file", filepath.display()));
-                break;
-            }
+        if !found.unwrap() {
+            fail = true;
+            failed_tests.push(format!("Error: {} is not a valid file", filepath.display()));
+            break;
+        }
 
         let mut expected_path = PathBuf::from(
             filepath
@@ -131,7 +129,6 @@ fn main() -> ExitCode {
         }
         let expected = read_to_string(&expected_path).unwrap();
         let mut err_msg: Vec<String> = vec![];
-        
 
         if result != expected {
             fail = true;
@@ -142,17 +139,17 @@ fn main() -> ExitCode {
                 if a != b {
                     err_msg.push(format!(
                         "\n\x1b[31mError:\x1b[0m {}:{}:{} expected: \n \"{}\" but got \n \"{}\"\n",
-                        &expected_path, i, 1, b, a
+                        expected_path, i, 1, b, a
                     ));
                 }
             }
             failed_tests.append(&mut err_msg);
         } else {
-            failed_tests.push(format!("Success"));
+            failed_tests.push("Success".to_string());
         }
 
         result.clear();
-        if filter != "" {
+        if !filter.is_empty() {
             break;
         }
     }
@@ -165,8 +162,7 @@ fn main() -> ExitCode {
         } else {
             ExitCode::SUCCESS
         }
-    }
-    else {
+    } else {
         ExitCode::SUCCESS
     }
 }

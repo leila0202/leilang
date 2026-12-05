@@ -286,40 +286,36 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
                 let mut dot_count = 0;
                 let mut final_digit;
                 final_digit = c.to_string();
-                loop {
-                    if let Some(digit) = lexer.iter.peek() {
-                        if !digit.is_digit(10) {
-                            if digit == &'.' {
-                                is_float = true;
-                                dot_count += 1;
-                            } else {
-                                break;
-                            }
+                while let Some(digit) = lexer.iter.peek() {
+                    if !digit.is_ascii_digit() {
+                        if digit == &'.' {
+                            is_float = true;
+                            dot_count += 1;
+                        } else {
+                            break;
                         }
-
-                        if dot_count > 1 {
-                            eprintln!(
-                                "\x1b[31mError:\x1b[0m {}:{}:{} wrong formated float {}",
-                                filepath,
-                                row_old,
-                                col_old + final_digit.len() - 1,
-                                final_digit
-                            );
-                            lexer.iter.next();
-                            lexer.col += final_digit.len() - 1;
-                            return Token {
-                                kind: TokenKind::Error,
-                                row: row_old,
-                                col: col_old,
-                            };
-                        }
-
-                        final_digit += &digit.to_string();
-
-                        lexer.iter.next();
-                    } else {
-                        break;
                     }
+
+                    if dot_count > 1 {
+                        eprintln!(
+                            "\x1b[31mError:\x1b[0m {}:{}:{} wrong formated float {}",
+                            filepath,
+                            row_old,
+                            col_old + final_digit.len() - 1,
+                            final_digit
+                        );
+                        lexer.iter.next();
+                        lexer.col += final_digit.len() - 1;
+                        return Token {
+                            kind: TokenKind::Error,
+                            row: row_old,
+                            col: col_old,
+                        };
+                    }
+
+                    final_digit += &digit.to_string();
+
+                    lexer.iter.next();
                 }
                 lexer.col += final_digit.len() - 1;
 
@@ -338,27 +334,24 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
             'A'..='Z' | 'a'..='z' | '_' => {
                 let mut final_char;
                 final_char = c.to_string();
-                loop {
-                    if let Some(char) = lexer.iter.peek() {
-                        if !char.is_alphanumeric() && char != &'_' {
-                            break;
-                        }
-                        final_char += &char.to_string();
-                        lexer.iter.next();
-                    } else {
+
+                while let Some(char) = lexer.iter.peek() {
+                    if !char.is_alphanumeric() && char != &'_' {
                         break;
                     }
-                }
-                let kind;
-                lexer.col += final_char.len() - 1;
-                if KEYWORDS.contains(&final_char.as_str()) {
-                    kind = TokenKind::Keyword(final_char);
-                } else {
-                    kind = TokenKind::Ident(final_char);
+                    final_char += &char.to_string();
+                    lexer.iter.next();
                 }
 
+                lexer.col += final_char.len() - 1;
+                let kind = if KEYWORDS.contains(&final_char.as_str()) {
+                    TokenKind::Keyword(final_char)
+                } else {
+                    TokenKind::Ident(final_char)
+                };
+
                 Token {
-                    kind: kind,
+                    kind,
                     row: row_old,
                     col: col_old,
                 }
@@ -370,10 +363,10 @@ pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
             },
         }
     } else {
-        return Token {
+        Token {
             kind: TokenKind::Eof,
             row: row_old,
             col: col_old,
-        };
+        }
     }
 }
