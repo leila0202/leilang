@@ -1,3 +1,4 @@
+use leilang::parser::*;
 use leilang::tokenizer::*;
 use std::env;
 use std::fs::read_to_string;
@@ -12,25 +13,13 @@ fn main() {
     let filepath = &args[1].replace("\\", "/");
     let content = read_to_string(filepath).unwrap();
     let content = content.trim();
-    let mut lexer = Lexer {
+    let lexer = Lexer {
         iter: content.chars().peekable(),
         col: 1,
         row: 1,
     };
-    //let lexer = &mut raw_lexer;
 
-    loop {
-        let token = token_next(&mut lexer, filepath);
-        match token.kind {
-            TokenKind::Eof => {
-                break;
-            }
-            _ => {
-                println!(
-                    "{:?} located at {}:{}:{}",
-                    token.kind, filepath, token.row, token.col
-                );
-            }
-        }
-    }
+    let tokens = tokenize(lexer, filepath);
+
+    println!("parsed: {:?}", parse(tokens, filepath));
 }

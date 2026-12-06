@@ -19,7 +19,7 @@ pub enum OpKind {
 }
 
 #[derive(Debug, PartialEq, Clone)]
-pub enum TypeKind {
+pub enum LitKind {
     Int(i64),
     Float(f64),
     Char(char),
@@ -32,7 +32,7 @@ pub enum TokenKind {
     Error,
     Unknown(String),
     Op(OpKind),
-    Type(TypeKind),
+    Lit(LitKind),
     Comma,
     Ident(String),
     Space,
@@ -118,12 +118,12 @@ fn lex_number(
     }
     lexer.col += final_digit.len() - 1;
 
-    let mut digit_kind = TypeKind::Float(final_digit.parse::<f64>().unwrap());
+    let mut digit_kind = LitKind::Float(final_digit.parse::<f64>().unwrap());
 
     if !is_float {
-        digit_kind = TypeKind::Int(final_digit.parse::<i64>().unwrap());
+        digit_kind = LitKind::Int(final_digit.parse::<i64>().unwrap());
     }
-    TokenKind::Type(digit_kind)
+    TokenKind::Lit(digit_kind)
 }
 
 pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
