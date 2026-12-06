@@ -8,6 +8,7 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use leilang::parser::*;
 use leilang::tokenizer::*;
 
 macro_rules! base_path {
@@ -34,12 +35,12 @@ macro_rules! expected_path {
     };
 }
 
-const DIR_PATH: &str = concat!(base_path!(), "/", lexer_path!(), "/", src_path!());
+const INPUT_PATH: &str = concat!(base_path!(), "/", src_path!());
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let mut update = false;
-    let mut stage = None;
+    let mut stage: Option<String> = Some("lexer".to_owned());
     let mut filter: String = String::new();
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -68,7 +69,7 @@ fn main() -> ExitCode {
     let mut failed_tests: Vec<String> = vec![];
     let mut result: String = String::new();
     let mut fail = false;
-    for file in read_dir(Path::new(DIR_PATH)).unwrap() {
+    for file in read_dir(Path::new(INPUT_PATH)).unwrap() {
         let mut filepath = file.unwrap().path();
         if !filter.is_empty() {
             filepath.set_file_name(&filter);
@@ -86,11 +87,10 @@ fn main() -> ExitCode {
             break;
         }
 
-        let mut expected_path = PathBuf::from(
-            filepath
-                .to_string_lossy()
-                .replace(src_path!(), expected_path!()),
-        );
+        let mut expected_path: PathBuf = PathBuf::from(filepath.to_string_lossy().replace(
+            src_path!(),
+            &(stage.clone().unwrap() + "/" + expected_path!()),
+        ));
         expected_path.set_extension("expected");
 
         if filepath.extension().unwrap().to_str() != Some("lei") {
@@ -108,13 +108,28 @@ fn main() -> ExitCode {
 
         let tokens = tokenize(lexer, &filepath);
 
-        for token in tokens {
-            writeln!(
-                result,
-                "{:?} located at {}:{}:{}",
-                token.kind, filepath, token.row, token.col
-            )
-            .unwrap();
+        if stage == Some("lexer".to_owned()) {
+            for token in &tokens {
+                writeln!(
+                    result,
+                    "{:?} located at {}:{}:{}",
+                    token.kind, filepath, token.row, token.col
+                )
+                .unwrap();
+            }
+        }
+        let mut stmts: Vec<Stmt> = vec![];
+
+        if stage == Some("parser".to_owned()) {
+            stmts = parse(tokens, &filepath);
+            for stmt in stmts {
+                writeln!(
+                    result,
+                    "{:?} located at {}:{}:{}",
+                    stmt.kind, filepath, stmt.row, stmt.col
+                )
+                .unwrap();
+            }
         }
 
         let expected_path = expected_path.into_string().unwrap().replace("\\", "/");

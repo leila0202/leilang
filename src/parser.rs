@@ -14,7 +14,7 @@ pub struct Expr {
 }
 #[derive(Clone, Debug, PartialEq)]
 pub enum StmtKind {
-    Return(Expr),
+    Return(Option<Expr>),
     Error,
 }
 
@@ -55,22 +55,17 @@ pub fn parse(tokens: Vec<Token>, filepath: &String) -> Vec<Stmt> {
                             | Some(Token {
                                 kind: TokenKind::Newline,
                                 ..
-                            }) => {
-                                eprintln!(
-                                    "\x1b[31mError:\x1b[0m {}:{}:{} Expected an Argument but got Nothing",
-                                    filepath, token.row, token.col
-                                );
-                            }
+                            }) => stmt.kind = StmtKind::Return(None),
 
                             Some(arg) => match &arg.kind {
                                 TokenKind::Lit(lit_kind) => {
                                     match lit_kind {
                                         LitKind::Int(val) => {
-                                            stmt.kind = StmtKind::Return(Expr {
+                                            stmt.kind = StmtKind::Return(Some(Expr {
                                                 kind: ExprKind::IntLit(*val),
                                                 row: arg.row,
                                                 col: arg.col,
-                                            });
+                                            }));
                                         }
                                         other => {
                                             eprintln!(

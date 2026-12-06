@@ -1,0 +1,3 @@
+Keyword("return") located at ./tests/inputs/return_invalid_arg.lei:1:1
+Op(Add) located at ./tests/inputs/return_invalid_arg.lei:1:8
+Eof located at ./tests/inputs/return_invalid_arg.lei:1:9

@@ -1,0 +1,6 @@
+Error located at ./tests/inputs/controll_while.lei:1:1
+Error located at ./tests/inputs/controll_while.lei:1:7
+Error located at ./tests/inputs/controll_while.lei:2:1
+Error located at ./tests/inputs/controll_while.lei:2:4
+Error located at ./tests/inputs/controll_while.lei:3:1
+Return(None) located at ./tests/inputs/controll_while.lei:3:5

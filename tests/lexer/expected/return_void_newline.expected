@@ -1,0 +1,5 @@
+Keyword("return") located at ./tests/inputs/return_void_newline.lei:1:1
+Newline located at ./tests/inputs/return_void_newline.lei:1:8
+Keyword("return") located at ./tests/inputs/return_void_newline.lei:2:1
+Lit(Int(42)) located at ./tests/inputs/return_void_newline.lei:2:8
+Eof located at ./tests/inputs/return_void_newline.lei:2:10

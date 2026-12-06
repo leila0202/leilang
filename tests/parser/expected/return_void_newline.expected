@@ -1,0 +1,2 @@
+Return(None) located at ./tests/inputs/return_void_newline.lei:1:1
+Return(Some(Expr { kind: IntLit(42), row: 2, col: 8 })) located at ./tests/inputs/return_void_newline.lei:2:1

@@ -1,0 +1,2 @@
+Keyword("return") located at ./tests/inputs/return_void_eof.lei:1:1
+Eof located at ./tests/inputs/return_void_eof.lei:1:7
