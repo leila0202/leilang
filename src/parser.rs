@@ -1,10 +1,12 @@
 // return 0
 
-use crate::tokenizer::{LitKind, Token, TokenKind};
+use crate::tokenizer::{LitKind, OpKind, Token, TokenKind};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ExprKind {
     IntLit(i64),
+    BinOp(Box<Expr>, Box<Expr>),
+    Error,
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Expr {
@@ -39,54 +41,15 @@ pub fn parse(tokens: Vec<Token>, filepath: &String) -> Vec<Stmt> {
             match token.kind {
                 TokenKind::Eof => break stmts,
                 TokenKind::Newline => continue,
-                TokenKind::Keyword(kw) => {
-                    if kw != "return" {
-                        eprintln!(
-                            "\x1b[31mError:\x1b[0m {}:{}:{} Unknown Keyword {}",
-                            filepath, token.row, token.col, kw
-                        );
-                    } else {
-                        match token_iter.peek() {
-                            None
-                            | Some(Token {
-                                kind: TokenKind::Eof,
-                                ..
-                            })
-                            | Some(Token {
-                                kind: TokenKind::Newline,
-                                ..
-                            }) => stmt.kind = StmtKind::Return(None),
-
-                            Some(arg) => match &arg.kind {
-                                TokenKind::Lit(lit_kind) => {
-                                    match lit_kind {
-                                        LitKind::Int(val) => {
-                                            stmt.kind = StmtKind::Return(Some(Expr {
-                                                kind: ExprKind::IntLit(*val),
-                                                row: arg.row,
-                                                col: arg.col,
-                                            }));
-                                        }
-                                        other => {
-                                            eprintln!(
-                                                "\x1b[31mError:\x1b[0m {}:{}:{} Unexpected Argument Literal {:?}",
-                                                filepath, arg.row, arg.col, other
-                                            );
-                                        }
-                                    }
-                                    token_iter.next();
-                                }
-
-                                other => {
-                                    eprintln!(
-                                        "\x1b[31mError:\x1b[0m {}:{}:{} Unknown TokenKind for arg {:?}",
-                                        filepath, arg.row, arg.col, other
-                                    );
-                                }
-                            },
-                        }
+                TokenKind::Keyword(kw) => match kw {
+                    val if val == "return" => {
+                        parse_kw_return(filepath, &mut token_iter, &mut stmt);
                     }
-                }
+                    _ => eprintln!(
+                        "\x1b[31mError:\x1b[0m {}:{}:{} Unknown Keyword {}",
+                        filepath, token.row, token.col, kw
+                    ),
+                },
 
                 other => {
                     eprintln!(
@@ -97,7 +60,67 @@ pub fn parse(tokens: Vec<Token>, filepath: &String) -> Vec<Stmt> {
             }
             stmt.col = token.col;
             stmt.row = token.row;
+        } else {
+            break stmts;
         }
         stmts.push(stmt.clone());
+    }
+}
+
+fn parse_kw_return(
+    filepath: &String,
+    token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
+    stmt: &mut Stmt,
+) {
+    match token_iter.peek() {
+        None
+        | Some(Token {
+            kind: TokenKind::Eof,
+            ..
+        })
+        | Some(Token {
+            kind: TokenKind::Newline,
+            ..
+        }) => stmt.kind = StmtKind::Return(None),
+
+        Some(_) => {
+            let expr = parse_expr(filepath, token_iter);
+            if expr.is_none() {
+                stmt.kind = StmtKind::Error;
+            } else {
+                stmt.kind = StmtKind::Return(expr)
+            }
+        }
+    }
+}
+
+fn parse_expr(
+    filepath: &String,
+    token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
+) -> Option<Expr> {
+    let arg = token_iter.next()?;
+    match arg.kind {
+        TokenKind::Lit(lit_kind) => match lit_kind {
+            LitKind::Int(val) => Some(Expr {
+                kind: ExprKind::IntLit(val),
+                row: arg.row,
+                col: arg.col,
+            }),
+            other => {
+                eprintln!(
+                    "\x1b[31mError:\x1b[0m {}:{}:{} Unexpected Argument Literal {:?}",
+                    filepath, arg.row, arg.col, other
+                );
+                None
+            }
+        },
+
+        other => {
+            eprintln!(
+                "\x1b[31mError:\x1b[0m {}:{}:{} Unknown TokenKind for arg {:?}",
+                filepath, arg.row, arg.col, other
+            );
+            None
+        }
     }
 }
