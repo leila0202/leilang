@@ -8,6 +8,7 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use leilang::codegen::codegen;
 use leilang::parser::*;
 use leilang::tokenizer::*;
 
@@ -43,7 +44,7 @@ fn main() -> ExitCode {
             }
 
             "--stage" | "-s" => match args.next() {
-                Some(s) if s == "lexer" || s == "parser" || s == "all" => {
+                Some(s) if s == "lexer" || s == "parser" || s == "all" || s == "codegen" => {
                     stage = s;
                 }
 
@@ -69,7 +70,8 @@ fn main() -> ExitCode {
     let mut stages: Vec<String> = vec![];
     if stage == "all" {
         stages.push("lexer".to_owned());
-        stages.push("parser".to_owned())
+        stages.push("parser".to_owned());
+        stages.push("codegen".to_owned());
     } else {
         stages.push(stage);
     }
@@ -130,7 +132,7 @@ fn main() -> ExitCode {
             let mut stmts: Vec<Stmt> = vec![];
 
             if stage == "parser" {
-                stmts = parse(tokens, &filepath);
+                stmts = parse(tokens.clone(), &filepath);
                 for stmt in stmts {
                     writeln!(
                         result,
@@ -139,6 +141,13 @@ fn main() -> ExitCode {
                     )
                     .unwrap();
                 }
+            }
+            let code;
+            if stage == "codegen" {
+                stmts = parse(tokens.clone(), &filepath);
+                code = codegen(stmts.clone()).unwrap();
+                let _ = writeln!(result, "{}", code);
+                dbg!(&result);
             }
 
             let expected_path = expected_path.into_string().unwrap().replace("\\", "/");

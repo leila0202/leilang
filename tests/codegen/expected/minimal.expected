@@ -1,0 +1,8 @@
+section .text
+global mainCRTStartup
+extern ExitProcess
+mainCRTStartup: 
+sub rsp, 40
+mov rcx, 99
+call ExitProcess
+
