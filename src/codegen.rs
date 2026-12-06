@@ -2,6 +2,9 @@ use crate::parser::{ExprKind, Stmt, StmtKind};
 use std::io::Write;
 
 pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
+    if stmts.iter().any(|s| matches!(s.kind, StmtKind::Error)) {
+        return None;
+    }
     let mut code = Vec::new();
     writeln!(code, "section .text").unwrap();
     writeln!(code, "global mainCRTStartup").unwrap();
@@ -10,6 +13,9 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
     writeln!(code, "sub rsp, 40").unwrap();
     for stmt in &stmts {
         match &stmt.kind {
+            StmtKind::Error => {
+                return None;
+            }
             StmtKind::Return(expr) => match expr {
                 None => {
                     writeln!(code, "mov rcx, 0").unwrap();
@@ -28,9 +34,6 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
                     }
                 },
             },
-            StmtKind::Error => {
-                return Some("Error".to_owned());
-            }
         }
     }
     if !matches!(

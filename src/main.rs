@@ -63,7 +63,9 @@ fn main() -> ExitCode {
     let tokens = tokenize(lexer, &filepath);
 
     let stmts = parse(tokens, &filepath);
-    let code = codegen(stmts).unwrap();
+    let Some(asm) = codegen(stmts) else {
+        return ExitCode::FAILURE;
+    };
     if output_path.is_empty() {
         output_path = "out".to_owned();
     }
@@ -76,7 +78,7 @@ fn main() -> ExitCode {
         );
         return ExitCode::FAILURE;
     }
-    let err = fs::write("./build/".to_owned() + &output_path, code);
+    let err = fs::write("./build/".to_owned() + &output_path, asm);
     if err.is_err() {
         eprintln!(
             "\x1b[31mError:\x1b[0m Could not Write File: {} because {:?}!",

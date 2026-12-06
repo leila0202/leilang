@@ -145,7 +145,7 @@ fn main() -> ExitCode {
             let code;
             if stage == "codegen" {
                 stmts = parse(tokens.clone(), &filepath);
-                code = codegen(stmts.clone()).unwrap();
+                code = codegen(stmts.clone()).unwrap_or_else(|| "Error".to_owned());
                 let _ = writeln!(result, "{}", code);
                 dbg!(&result);
             }
