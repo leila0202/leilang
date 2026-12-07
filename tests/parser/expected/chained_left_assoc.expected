@@ -1,0 +1,1 @@
+Return(Some(Expr { kind: BinOp(Expr { kind: BinOp(Expr { kind: IntLit(100), row: 1, col: 8 }, Expr { kind: IntLit(20), row: 1, col: 14 }, Sub), row: 1, col: 8 }, Expr { kind: IntLit(5), row: 1, col: 19 }, Sub), row: 1, col: 8 })) located at ./tests/inputs/chained_left_assoc.lei:1:1

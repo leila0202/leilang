@@ -1,5 +1,38 @@
-use crate::parser::{ExprKind, Stmt, StmtKind};
+use crate::{
+    parser::{Expr, ExprKind, Stmt, StmtKind},
+    tokenizer::OpKind,
+};
 use std::io::Write;
+
+pub fn gen_expr(expr: &Expr, asm: &mut Vec<u8>) {
+    match &expr.kind {
+        ExprKind::IntLit(val) => {
+            writeln!(asm, "mov rax, {}", val).unwrap();
+            writeln!(asm, "push rax").unwrap();
+        }
+        ExprKind::BinOp(lhs, rhs, op_kind) => {
+            gen_expr(lhs, asm);
+            gen_expr(rhs, asm);
+            writeln!(asm, "pop rbx").unwrap();
+            writeln!(asm, "pop rax").unwrap();
+            match op_kind {
+                OpKind::Add => {
+                    writeln!(asm, "add rax, rbx").unwrap();
+                }
+                OpKind::Sub => {
+                    writeln!(asm, "sub rax, rbx").unwrap();
+                }
+
+                other => {
+                    todo!()
+                }
+            }
+
+            writeln!(asm, "push rax").unwrap();
+        }
+        ExprKind::Error => todo!(),
+    }
+}
 
 pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
     if stmts.iter().any(|s| matches!(s.kind, StmtKind::Error)) {
@@ -23,16 +56,11 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
                     break;
                 }
 
-                Some(expr) => match expr.kind {
-                    ExprKind::IntLit(val) => {
-                        writeln!(code, "mov rcx, {}", val).unwrap();
-                        writeln!(code, "call ExitProcess").unwrap();
-                        break;
-                    }
-                    _ => {
-                        todo!()
-                    }
-                },
+                Some(expr) => {
+                    gen_expr(expr, &mut code);
+                    writeln!(code, "pop rcx").unwrap();
+                    writeln!(code, "call ExitProcess").unwrap();
+                }
             },
         }
     }

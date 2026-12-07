@@ -69,7 +69,7 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
     if output_path.is_empty() {
-        output_path = PathBuf::from("out".to_owned())
+        output_path = Path::new(&filepath).file_stem().unwrap().into();
     }
 
     let stem = PathBuf::from(output_path.file_stem().unwrap());

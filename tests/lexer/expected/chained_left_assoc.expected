@@ -1,0 +1,7 @@
+Keyword("return") located at ./tests/inputs/chained_left_assoc.lei:1:1
+Lit(Int(100)) located at ./tests/inputs/chained_left_assoc.lei:1:8
+Op(Sub) located at ./tests/inputs/chained_left_assoc.lei:1:12
+Lit(Int(20)) located at ./tests/inputs/chained_left_assoc.lei:1:14
+Op(Sub) located at ./tests/inputs/chained_left_assoc.lei:1:17
+Lit(Int(5)) located at ./tests/inputs/chained_left_assoc.lei:1:19
+Eof located at ./tests/inputs/chained_left_assoc.lei:1:20

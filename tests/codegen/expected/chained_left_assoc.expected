@@ -1,0 +1,22 @@
+section .text
+global mainCRTStartup
+extern ExitProcess
+mainCRTStartup: 
+sub rsp, 40
+mov rax, 100
+push rax
+mov rax, 20
+push rax
+pop rbx
+pop rax
+sub rax, rbx
+push rax
+mov rax, 5
+push rax
+pop rbx
+pop rax
+sub rax, rbx
+push rax
+pop rcx
+call ExitProcess
+

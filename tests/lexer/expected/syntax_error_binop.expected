@@ -1,0 +1,4 @@
+Keyword("return") located at ./tests/inputs/syntax_error_binop.lei:1:1
+Lit(Int(1)) located at ./tests/inputs/syntax_error_binop.lei:1:8
+Op(Add) located at ./tests/inputs/syntax_error_binop.lei:1:10
+Eof located at ./tests/inputs/syntax_error_binop.lei:1:11

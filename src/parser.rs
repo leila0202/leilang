@@ -5,7 +5,7 @@ use crate::tokenizer::{LitKind, OpKind, Token, TokenKind};
 #[derive(Clone, Debug, PartialEq)]
 pub enum ExprKind {
     IntLit(i64),
-    BinOp(Box<Expr>, Box<Expr>),
+    BinOp(Box<Expr>, Box<Expr>, OpKind),
     Error,
 }
 #[derive(Clone, Debug, PartialEq)]
@@ -94,33 +94,56 @@ fn parse_kw_return(
     }
 }
 
-fn parse_expr(
+fn parse_primary(
     filepath: &String,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
 ) -> Option<Expr> {
-    let arg = token_iter.next()?;
-    match arg.kind {
-        TokenKind::Lit(lit_kind) => match lit_kind {
-            LitKind::Int(val) => Some(Expr {
-                kind: ExprKind::IntLit(val),
-                row: arg.row,
-                col: arg.col,
-            }),
-            other => {
-                eprintln!(
-                    "\x1b[31mError:\x1b[0m {}:{}:{} Unexpected Argument Literal {:?}",
-                    filepath, arg.row, arg.col, other
-                );
-                None
-            }
-        },
+    let token = token_iter.next()?;
+    match token.kind {
+        TokenKind::Lit(LitKind::Int(val)) => Some(Expr {
+            kind: ExprKind::IntLit(val),
+            row: token.row,
+            col: token.col,
+        }),
 
+        TokenKind::Lit(other) => {
+            eprintln!(
+                "\x1b[31mError:\x1b[0m {}:{}:{} Unexpected Argument Literal {:?}",
+                filepath, token.row, token.col, other
+            );
+            None
+        }
         other => {
             eprintln!(
                 "\x1b[31mError:\x1b[0m {}:{}:{} Unknown TokenKind for arg {:?}",
-                filepath, arg.row, arg.col, other
+                filepath, token.row, token.col, other
             );
             None
         }
     }
+}
+
+fn parse_expr(
+    filepath: &String,
+    token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
+) -> Option<Expr> {
+    let mut lhs = parse_primary(filepath, token_iter)?;
+    while let Some(next_token) = token_iter.peek() {
+        match next_token.kind {
+            TokenKind::Op(ref op @ (OpKind::Add | OpKind::Sub)) => {
+                let op = op.clone();
+                token_iter.next();
+                let rhs = parse_primary(filepath, token_iter)?;
+                let row = lhs.row;
+                let col = lhs.col;
+                lhs = Expr {
+                    kind: ExprKind::BinOp(Box::new(lhs), Box::new(rhs), op),
+                    row,
+                    col,
+                };
+            }
+            _ => break,
+        }
+    }
+    Some(lhs)
 }

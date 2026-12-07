@@ -3,6 +3,8 @@ global mainCRTStartup
 extern ExitProcess
 mainCRTStartup: 
 sub rsp, 40
-mov rcx, 99
+mov rax, 0
+push rax
+pop rcx
 call ExitProcess
 
