@@ -2,15 +2,24 @@
 
 use crate::tokenizer::{LitKind, OpKind, Token, TokenKind};
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Type {
+    Int,
+    Float,
+    Unknown,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum ExprKind {
     IntLit(i64),
+    FloatLit(f64),
     BinOp(Box<Expr>, Box<Expr>, OpKind),
     Error,
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Expr {
     pub kind: ExprKind,
+    pub ty: Type,
     pub row: usize,
     pub col: usize,
 }
@@ -102,6 +111,14 @@ fn parse_primary(
     match token.kind {
         TokenKind::Lit(LitKind::Int(val)) => Some(Expr {
             kind: ExprKind::IntLit(val),
+            ty: Type::Int,
+            row: token.row,
+            col: token.col,
+        }),
+
+        TokenKind::Lit(LitKind::Float(val)) => Some(Expr {
+            kind: ExprKind::FloatLit(val),
+            ty: Type::Float,
             row: token.row,
             col: token.col,
         }),
@@ -136,8 +153,17 @@ fn parse_expr(
                 let rhs = parse_primary(filepath, token_iter)?;
                 let row = lhs.row;
                 let col = lhs.col;
+                if lhs.ty != rhs.ty {
+                    eprintln!(
+                        "\x1b[31mError:\x1b[0m {}:{}:{} Mixed float and Int literals",
+                        filepath, row, col
+                    );
+                    return None;
+                }
+                let ty = lhs.ty;
                 lhs = Expr {
                     kind: ExprKind::BinOp(Box::new(lhs), Box::new(rhs), op),
+                    ty,
                     row,
                     col,
                 };

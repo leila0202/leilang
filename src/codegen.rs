@@ -1,5 +1,5 @@
 use crate::{
-    parser::{Expr, ExprKind, Stmt, StmtKind},
+    parser::{Expr, ExprKind, Stmt, StmtKind, Type},
     tokenizer::OpKind,
 };
 use std::io::Write;
@@ -10,25 +10,56 @@ pub fn gen_expr(expr: &Expr, asm: &mut Vec<u8>) {
             writeln!(asm, "mov rax, {}", val).unwrap();
             writeln!(asm, "push rax").unwrap();
         }
+
+        ExprKind::FloatLit(val) => {
+            writeln!(asm, "mov rax, {}", val.to_bits()).unwrap();
+            writeln!(asm, "movq xmm0, rax").unwrap();
+            writeln!(asm, "sub rsp, 8").unwrap();
+            writeln!(asm, "movsd [rsp], xmm0").unwrap();
+        }
         ExprKind::BinOp(lhs, rhs, op_kind) => {
             gen_expr(lhs, asm);
             gen_expr(rhs, asm);
-            writeln!(asm, "pop rbx").unwrap();
-            writeln!(asm, "pop rax").unwrap();
+            if lhs.ty == Type::Int {
+                writeln!(asm, "pop rbx").unwrap();
+                writeln!(asm, "pop rax").unwrap();
+            }
+            if lhs.ty == Type::Float {
+                writeln!(asm, "movsd xmm1, [rsp]").unwrap();
+                writeln!(asm, "add rsp, 8").unwrap();
+                writeln!(asm, "movsd xmm0, [rsp]").unwrap();
+                writeln!(asm, "add rsp, 8").unwrap();
+            }
             match op_kind {
                 OpKind::Add => {
-                    writeln!(asm, "add rax, rbx").unwrap();
+                    if lhs.ty == Type::Int {
+                        writeln!(asm, "add rax, rbx").unwrap();
+                    }
+                    if lhs.ty == Type::Float {
+                        writeln!(asm, "addsd xmm0, xmm1").unwrap();
+                    }
                 }
                 OpKind::Sub => {
-                    writeln!(asm, "sub rax, rbx").unwrap();
+                    if lhs.ty == Type::Int {
+                        writeln!(asm, "sub rax, rbx").unwrap();
+                    }
+                    if lhs.ty == Type::Float {
+                        writeln!(asm, "subsd xmm0, xmm1").unwrap();
+                    }
                 }
 
                 other => {
                     todo!()
                 }
             }
+            if lhs.ty == Type::Int {
+                writeln!(asm, "push rax").unwrap();
+            }
 
-            writeln!(asm, "push rax").unwrap();
+            if lhs.ty == Type::Float {
+                writeln!(asm, "sub rsp, 8").unwrap();
+                writeln!(asm, "movsd [rsp], xmm0").unwrap();
+            }
         }
         ExprKind::Error => todo!(),
     }
@@ -58,7 +89,20 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
 
                 Some(expr) => {
                     gen_expr(expr, &mut code);
-                    writeln!(code, "pop rcx").unwrap();
+                    match &expr.ty {
+                        Type::Float => {
+                            if expr.ty == Type::Float {
+                                println!("should be float lit");
+                                writeln!(code, "movsd xmm0, [rsp]").unwrap();
+                                writeln!(code, "add rsp, 8").unwrap();
+                                writeln!(code, "cvttsd2si rcx, xmm0").unwrap();
+                            }
+                        }
+                        other => {
+                            writeln!(code, "pop rcx").unwrap();
+                        }
+                    }
+
                     writeln!(code, "call ExitProcess").unwrap();
                 }
             },
