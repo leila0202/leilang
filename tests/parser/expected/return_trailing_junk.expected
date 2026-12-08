@@ -1,2 +1,2 @@
-Return(Some(Expr { kind: IntLit(0), row: 1, col: 8 })) located at ./tests/inputs/return_trailing_junk.lei:1:1
+Return(Some(Expr { kind: IntLit(0), ty: Int, row: 1, col: 8 })) located at ./tests/inputs/return_trailing_junk.lei:1:1
 Error located at ./tests/inputs/return_trailing_junk.lei:1:10

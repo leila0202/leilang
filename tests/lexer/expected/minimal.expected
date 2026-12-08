@@ -1,3 +1,5 @@
 Keyword("return") located at ./tests/inputs/minimal.lei:1:1
-Lit(Int(0)) located at ./tests/inputs/minimal.lei:1:8
-Eof located at ./tests/inputs/minimal.lei:1:9
+Lit(Int(1)) located at ./tests/inputs/minimal.lei:1:8
+Op(Sub) located at ./tests/inputs/minimal.lei:1:10
+Lit(Int(1)) located at ./tests/inputs/minimal.lei:1:12
+Eof located at ./tests/inputs/minimal.lei:1:13

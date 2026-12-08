@@ -1,0 +1,1 @@
+Return(Some(Expr { kind: BinOp(Expr { kind: IntLit(1), ty: Int, row: 1, col: 8 }, Expr { kind: IntLit(-2), ty: Int, row: 1, col: 14 }, Sub), ty: Int, row: 1, col: 8 })) located at ./tests/inputs/ret_bin_op_neg.lei:1:1

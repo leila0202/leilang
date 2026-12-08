@@ -1,0 +1,6 @@
+Keyword("return") located at ./tests/inputs/ret_bin_op_neg.lei:1:1
+Lit(Int(1)) located at ./tests/inputs/ret_bin_op_neg.lei:1:8
+Op(Sub) located at ./tests/inputs/ret_bin_op_neg.lei:1:10
+Op(Sub) located at ./tests/inputs/ret_bin_op_neg.lei:1:12
+Lit(Int(2)) located at ./tests/inputs/ret_bin_op_neg.lei:1:14
+Eof located at ./tests/inputs/ret_bin_op_neg.lei:1:15
