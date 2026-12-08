@@ -106,18 +106,19 @@ fn parse_kw_return(
 fn parse_primary(
     filepath: &String,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
+    neg: bool,
 ) -> Option<Expr> {
     let token = token_iter.next()?;
     match token.kind {
         TokenKind::Lit(LitKind::Int(val)) => Some(Expr {
-            kind: ExprKind::IntLit(val),
+            kind: ExprKind::IntLit(if neg { -val } else { val }),
             ty: Type::Int,
             row: token.row,
             col: token.col,
         }),
 
         TokenKind::Lit(LitKind::Float(val)) => Some(Expr {
-            kind: ExprKind::FloatLit(val),
+            kind: ExprKind::FloatLit(if neg { -val } else { val }),
             ty: Type::Float,
             row: token.row,
             col: token.col,
@@ -129,6 +130,16 @@ fn parse_primary(
                 filepath, token.row, token.col, other
             );
             None
+        }
+
+        TokenKind::Op(OpKind::Sub) => {
+            parse_primary(filepath, token_iter, true)
+            // let token = token_iter.peek().unwrap();
+            // match &token.kind {
+            //     TokenKind::Lit(lit_kind) => parse_primary(filepath, token_iter),
+
+            //     other => todo!(),
+            // }
         }
         other => {
             eprintln!(
@@ -144,13 +155,13 @@ fn parse_expr(
     filepath: &String,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
 ) -> Option<Expr> {
-    let mut lhs = parse_primary(filepath, token_iter)?;
+    let mut lhs = parse_primary(filepath, token_iter, false)?;
     while let Some(next_token) = token_iter.peek() {
         match next_token.kind {
             TokenKind::Op(ref op @ (OpKind::Add | OpKind::Sub)) => {
                 let op = op.clone();
                 token_iter.next();
-                let rhs = parse_primary(filepath, token_iter)?;
+                let rhs = parse_primary(filepath, token_iter, false)?;
                 let row = lhs.row;
                 let col = lhs.col;
                 if lhs.ty != rhs.ty {
