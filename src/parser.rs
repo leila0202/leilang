@@ -106,19 +106,18 @@ fn parse_kw_return(
 fn parse_primary(
     filepath: &String,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
-    neg: bool,
 ) -> Option<Expr> {
     let token = token_iter.next()?;
     match token.kind {
         TokenKind::Lit(LitKind::Int(val)) => Some(Expr {
-            kind: ExprKind::IntLit(if neg { -val } else { val }),
+            kind: ExprKind::IntLit(val),
             ty: Type::Int,
             row: token.row,
             col: token.col,
         }),
 
         TokenKind::Lit(LitKind::Float(val)) => Some(Expr {
-            kind: ExprKind::FloatLit(if neg { -val } else { val }),
+            kind: ExprKind::FloatLit(val),
             ty: Type::Float,
             row: token.row,
             col: token.col,
@@ -133,13 +132,20 @@ fn parse_primary(
         }
 
         TokenKind::Op(OpKind::Sub) => {
-            parse_primary(filepath, token_iter, true)
-            // let token = token_iter.peek().unwrap();
-            // match &token.kind {
-            //     TokenKind::Lit(lit_kind) => parse_primary(filepath, token_iter),
-
-            //     other => todo!(),
-            // }
+            let mut expr: Expr;
+            let token = token_iter.peek().unwrap();
+            match &token.kind {
+                TokenKind::Lit(..) => {
+                    expr = parse_primary(filepath, token_iter)?;
+                    match &mut expr.kind {
+                        ExprKind::IntLit(val) => *val = -*val,
+                        ExprKind::FloatLit(val) => *val = -*val,
+                        _ => {}
+                    }
+                    Some(expr)
+                }
+                _other => todo!(),
+            }
         }
         other => {
             eprintln!(
@@ -155,13 +161,13 @@ fn parse_expr(
     filepath: &String,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
 ) -> Option<Expr> {
-    let mut lhs = parse_primary(filepath, token_iter, false)?;
+    let mut lhs = parse_primary(filepath, token_iter)?;
     while let Some(next_token) = token_iter.peek() {
         match next_token.kind {
             TokenKind::Op(ref op @ (OpKind::Add | OpKind::Sub)) => {
                 let op = op.clone();
                 token_iter.next();
-                let rhs = parse_primary(filepath, token_iter, false)?;
+                let rhs = parse_primary(filepath, token_iter)?;
                 let row = lhs.row;
                 let col = lhs.col;
                 if lhs.ty != rhs.ty {

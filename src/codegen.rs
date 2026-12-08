@@ -48,7 +48,7 @@ pub fn gen_expr(expr: &Expr, asm: &mut Vec<u8>) {
                     }
                 }
 
-                other => {
+                _other => {
                     todo!()
                 }
             }
@@ -98,7 +98,7 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
                                 writeln!(code, "cvttsd2si rcx, xmm0").unwrap();
                             }
                         }
-                        other => {
+                        _other => {
                             writeln!(code, "pop rcx").unwrap();
                         }
                     }
