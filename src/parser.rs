@@ -1,5 +1,7 @@
 // return 0
 
+use std::path::Path;
+
 use crate::tokenizer::{LitKind, OpKind, Token, TokenKind};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -36,7 +38,7 @@ pub struct Stmt {
     pub col: usize,
 }
 
-pub fn parse(tokens: Vec<Token>, filepath: &String) -> Vec<Stmt> {
+pub fn parse(tokens: Vec<Token>, filepath: &Path) -> Vec<Stmt> {
     let mut token_iter = tokens.into_iter().peekable();
     let mut stmts: Vec<Stmt> = vec![];
 
@@ -56,14 +58,20 @@ pub fn parse(tokens: Vec<Token>, filepath: &String) -> Vec<Stmt> {
                     }
                     _ => eprintln!(
                         "\x1b[31mError:\x1b[0m {}:{}:{} Unknown Keyword {}",
-                        filepath, token.row, token.col, kw
+                        filepath.display(),
+                        token.row,
+                        token.col,
+                        kw
                     ),
                 },
 
                 other => {
                     eprintln!(
                         "\x1b[31mError:\x1b[0m {}:{}:{} Unknown TokenKind in parser {:?}",
-                        filepath, token.row, token.col, other
+                        filepath.display(),
+                        token.row,
+                        token.col,
+                        other
                     );
                 }
             }
@@ -77,7 +85,7 @@ pub fn parse(tokens: Vec<Token>, filepath: &String) -> Vec<Stmt> {
 }
 
 fn parse_kw_return(
-    filepath: &String,
+    filepath: &Path,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
     stmt: &mut Stmt,
 ) {
@@ -104,7 +112,7 @@ fn parse_kw_return(
 }
 
 fn parse_primary(
-    filepath: &String,
+    filepath: &Path,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
 ) -> Option<Expr> {
     let token = token_iter.next()?;
@@ -126,7 +134,10 @@ fn parse_primary(
         TokenKind::Lit(other) => {
             eprintln!(
                 "\x1b[31mError:\x1b[0m {}:{}:{} Unexpected Argument Literal {:?}",
-                filepath, token.row, token.col, other
+                filepath.display(),
+                token.row,
+                token.col,
+                other
             );
             None
         }
@@ -150,7 +161,10 @@ fn parse_primary(
         other => {
             eprintln!(
                 "\x1b[31mError:\x1b[0m {}:{}:{} Unknown TokenKind for arg {:?}",
-                filepath, token.row, token.col, other
+                filepath.display(),
+                token.row,
+                token.col,
+                other
             );
             None
         }
@@ -158,7 +172,7 @@ fn parse_primary(
 }
 
 fn parse_expr(
-    filepath: &String,
+    filepath: &Path,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
 ) -> Option<Expr> {
     let mut lhs = parse_primary(filepath, token_iter)?;
@@ -173,7 +187,9 @@ fn parse_expr(
                 if lhs.ty != rhs.ty {
                     eprintln!(
                         "\x1b[31mError:\x1b[0m {}:{}:{} Mixed float and Int literals",
-                        filepath, row, col
+                        filepath.display(),
+                        row,
+                        col
                     );
                     return None;
                 }

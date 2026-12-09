@@ -1,3 +1,5 @@
+use std::path::Path;
+
 #[derive(Debug, PartialEq, Clone)]
 pub enum OpKind {
     Assign,
@@ -64,7 +66,7 @@ pub const KEYWORDS: &[&str] = &[
     "int", "float", "if", "while", "for", "return", "char", "string",
 ];
 
-pub fn tokenize(mut lexer: Lexer, filepath: &String) -> Vec<Token> {
+pub fn tokenize(mut lexer: Lexer, filepath: &Path) -> Vec<Token> {
     let mut tokens = vec![];
     loop {
         let token = token_next(&mut lexer, filepath);
@@ -80,7 +82,7 @@ pub fn tokenize(mut lexer: Lexer, filepath: &String) -> Vec<Token> {
 
 fn lex_number(
     lexer: &mut Lexer,
-    filepath: &String,
+    filepath: &Path,
     row_old: usize,
     col_old: usize,
     c: char,
@@ -102,7 +104,7 @@ fn lex_number(
         if dot_count > 1 {
             eprintln!(
                 "\x1b[31mError:\x1b[0m {}:{}:{} wrong formated float {}",
-                filepath,
+                filepath.display(),
                 row_old,
                 col_old + final_digit.len() - 1,
                 final_digit
@@ -126,7 +128,7 @@ fn lex_number(
     TokenKind::Lit(digit_kind)
 }
 
-pub fn token_next(lexer: &mut Lexer, filepath: &String) -> Token {
+pub fn token_next(lexer: &mut Lexer, filepath: &Path) -> Token {
     let row_old = lexer.row;
     let col_old = lexer.col;
 

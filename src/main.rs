@@ -1,4 +1,6 @@
 use leilang::codegen::codegen;
+use leilang::logger::LogLevel;
+use leilang::logger::log;
 use leilang::parser::*;
 use leilang::tokenizer::*;
 use std::env;
@@ -10,51 +12,82 @@ use std::process::Command;
 use std::process::ExitCode;
 
 fn usage(programname: &String) {
-    println!("Usage:");
-    println!("{} <input.lei> [-o output]", programname);
+    println!("      Usage:");
+    println!("      {} <input.lei> [-o output]", programname);
 }
 
 fn main() -> ExitCode {
     let mut args = env::args();
-    let programname = args.next().unwrap();
+    let programname = args
+        .next()
+        .expect("Argument 0 programname should always exist");
     if args.len() < 1 {
-        eprintln!(
-            "\x1b[31mError:\x1b[0m No input file was provided {}.",
-            args.len()
-        );
+        log("cli", LogLevel::Error, "No input file was provided.");
         usage(&programname);
         return ExitCode::FAILURE;
     }
 
-    let filepath = args.next().unwrap().replace("\\", "/");
+    let mut filepath: Option<PathBuf> = None;
+
     let mut output_path = PathBuf::new();
     while let Some(arg) = args.next() {
+        if !arg.starts_with("-") && filepath.is_none() {
+            filepath = Some(PathBuf::from(arg));
+            continue;
+        }
         match arg.as_str() {
             "-o" => {
                 output_path = match args.next() {
                     None => {
-                        eprintln!("\x1b[31mError:\x1b[0m No output file was provided.");
+                        log("cli", LogLevel::Error, "No output file was provided.");
                         usage(&programname);
                         return ExitCode::FAILURE;
                     }
 
-                    Some(s) => PathBuf::from(s.to_owned()),
+                    Some(s) => {
+                        if s.starts_with("-") {
+                            log(
+                                "cli",
+                                LogLevel::Error,
+                                format!(
+                                    "Invalid output name \"{}\" was provided. Consider removing \"-\"",
+                                    s
+                                ),
+                            );
+                            usage(&programname);
+                            return ExitCode::FAILURE;
+                        }
+                        PathBuf::from(s)
+                    }
                 }
             }
             other => {
-                eprintln!("\x1b[31mError:\x1b[0m Unknown flag {}", other);
+                log("cli", LogLevel::Error, format!("Unknown flag {}", other));
                 usage(&programname);
                 return ExitCode::FAILURE;
             }
         }
     }
 
-    let found = Path::new(&filepath).try_exists();
-    if !found.unwrap() {
-        eprintln!("\x1b[31mError:\x1b[0m File: {} not found!", filepath);
-        return ExitCode::FAILURE;
-    }
-    let content = read_to_string(&filepath).unwrap();
+    let content = read_to_string(Path::new(filepath.as_ref().unwrap()));
+
+    let content = match content {
+        Ok(s) => s,
+        Err(e) => {
+            log(
+                "lexer",
+                LogLevel::Error,
+                format!(
+                    "Could not read File \"{}\" because: {}",
+                    filepath.unwrap().display(),
+                    e
+                ),
+            );
+
+            return ExitCode::FAILURE;
+        }
+    };
+
     let content = content.trim();
     let lexer = Lexer {
         iter: content.chars().peekable(),
@@ -62,67 +95,178 @@ fn main() -> ExitCode {
         row: 1,
     };
 
-    let tokens = tokenize(lexer, &filepath);
+    let tokens = tokenize(lexer, filepath.as_ref().unwrap());
 
-    let stmts = parse(tokens, &filepath);
+    let stmts = parse(tokens, filepath.as_ref().unwrap());
     let Some(asm) = codegen(stmts) else {
         return ExitCode::FAILURE;
     };
     if output_path.is_empty() {
-        output_path = Path::new(&filepath).file_stem().unwrap().into();
+        output_path = filepath.unwrap().file_stem().unwrap().into();
     }
 
-    let stem = PathBuf::from(output_path.file_stem().unwrap());
-    let build_path = Path::new("./build");
-    let asm_path = &build_path.join(stem.with_added_extension("asm"));
-    let obj_path = &build_path.join(stem.with_added_extension("obj"));
-    let exe_path = &build_path.join(stem.with_added_extension("exe"));
+    let stem = PathBuf::from(&output_path);
 
-    let err = fs::create_dir_all("./build");
-    if err.is_err() {
-        eprintln!(
-            "\x1b[31mError:\x1b[0m Could not Create Folder: ./build because {:?}!",
-            err.err()
+    let mut safe_stem = String::new();
+    for c in stem.to_string_lossy().chars() {
+        match c {
+            'ä' => safe_stem.push_str("ae"),
+            'ö' => safe_stem.push_str("oe"),
+            'ü' => safe_stem.push_str("ue"),
+            'Ä' => safe_stem.push_str("Ae"),
+            'Ö' => safe_stem.push_str("Oe"),
+            'Ü' => safe_stem.push_str("Ue"),
+            'ß' => safe_stem.push_str("ss"),
+            c if c.is_ascii_alphanumeric() || c == '_' || c == '-' => safe_stem.push(c),
+            _ => safe_stem.push('_'),
+        }
+    }
+
+    if safe_stem != stem.to_string_lossy() {
+        log(
+            "compiler",
+            LogLevel::Warn,
+            format!(
+                "Outputfile \"{}\" contained non-ASCII characters. Renamed to \"{}\"",
+                stem.display(),
+                safe_stem
+            ),
+        );
+    }
+
+    let build_path = &PathBuf::from("./build");
+    let asm_path = &build_path
+        .join(&safe_stem)
+        .with_added_extension("asm")
+        .to_string_lossy()
+        .replace("\\", "/");
+
+    let obj_path = &build_path
+        .join(&safe_stem)
+        .with_added_extension("obj")
+        .to_string_lossy()
+        .replace("\\", "/");
+
+    let exe_path = &build_path
+        .join(&safe_stem)
+        .with_added_extension("exe")
+        .to_string_lossy()
+        .replace("\\", "/");
+
+    if let Err(err) = fs::create_dir_all(build_path) {
+        log(
+            "compiler",
+            LogLevel::Error,
+            format!(
+                "Could not create Folder \"{}\" because: {}",
+                build_path.display(),
+                err
+            ),
         );
         return ExitCode::FAILURE;
     }
-    let err = fs::write(asm_path, asm);
-    if err.is_err() {
-        eprintln!(
-            "\x1b[31mError:\x1b[0m Could not Write File: {} because {:?}!",
-            filepath,
-            err.err().unwrap()
+
+    if let Err(err) = fs::write(asm_path, asm) {
+        log(
+            "compiler",
+            LogLevel::Error,
+            format!("Could not write File \"{}\" because: {}", asm_path, err),
         );
         return ExitCode::FAILURE;
     }
 
-    println!("Generated {}", asm_path.display());
-    let mut status;
-    status = Command::new("nasm")
-        .args(["-f", "win64"])
+    log(
+        "compiler",
+        LogLevel::Info,
+        format!("Generated {}", asm_path),
+    );
+
+    let mut cmd = Command::new("nasm");
+    let cmd = cmd
+        .args(["-f", "win64", "-w+all"])
         .arg(asm_path)
         .arg("-o")
-        .arg(obj_path)
-        .status()
-        .expect("process should execute successfully");
+        .arg(obj_path);
 
-    if status.success() {
-        println!("Generated {}", obj_path.display());
+    let args = cmd
+        .get_args()
+        .map(|a| a.to_string_lossy())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let output = cmd.output().expect("should run");
+
+    if output.status.success() {
+        log(
+            "compiler",
+            LogLevel::Info,
+            format!("{} {}", cmd.get_program().display(), args),
+        );
+        for line in String::from_utf8_lossy(&output.stderr).lines() {
+            if line.contains("warn") {
+                log(cmd.get_program().display(), LogLevel::Warn, line);
+            }
+        }
+
+        log(
+            "compiler",
+            LogLevel::Info,
+            format!("Generated {}", obj_path),
+        );
     } else {
+        for line in String::from_utf8_lossy(&output.stderr).lines() {
+            if line.contains("error") {
+                log(cmd.get_program().display(), LogLevel::Error, line);
+            }
+        }
+
         return ExitCode::FAILURE;
     }
 
-    status = Command::new("ld")
-        .arg(obj_path)
-        .arg("-o")
-        .arg(exe_path)
-        .args(["-lkernel32", "-e", "mainCRTStartup"])
-        .status()
-        .expect("process should execute successfully");
+    let mut cmd = Command::new("ld");
+    let cmd =
+        cmd.arg(obj_path)
+            .arg("-o")
+            .arg(exe_path)
+            .args(["-lkernel32", "-e", "mainCRTStartup"]);
 
-    if status.success() {
-        println!("Generated {}", exe_path.display());
+    let args = cmd
+        .get_args()
+        .map(|a| a.to_string_lossy())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let output = cmd.output().expect("should run");
+
+    if output.status.success() {
+        log(
+            "compiler",
+            LogLevel::Info,
+            format!("{} {}", cmd.get_program().display(), args),
+        );
+        for line in String::from_utf8_lossy(&output.stderr).lines() {
+            if line.contains("warn") {
+                log(cmd.get_program().display(), LogLevel::Warn, line);
+            }
+        }
+
+        fs::rename(
+            exe_path,
+            build_path.join(output_path.with_added_extension("exe")),
+        )
+        .ok();
+        let exe_path = build_path
+            .join(output_path.with_added_extension("exe"))
+            .to_string_lossy()
+            .replace("\\", "/");
+        log(
+            "compiler",
+            LogLevel::Info,
+            format!("Generated {}", exe_path),
+        );
     } else {
+        for line in String::from_utf8_lossy(&output.stderr).lines() {
+            log(cmd.get_program().display(), LogLevel::Error, line);
+        }
+
         return ExitCode::FAILURE;
     }
 

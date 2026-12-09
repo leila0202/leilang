@@ -107,10 +107,11 @@ fn main() -> ExitCode {
             if filepath.extension().unwrap().to_str() != Some("lei") {
                 continue;
             }
-            let filepath = filepath.clone().into_string().unwrap().replace("\\", "/");
+            //let filepath = filepath.clone().into_string().unwrap().replace("\\", "/");
+            filepath = PathBuf::from(filepath.to_str().unwrap().replace("\\", "/"));
 
-            let content = read_to_string(&filepath).unwrap();
-            let content = content.trim();
+            let mut content = read_to_string(&filepath).unwrap();
+            content = content.trim().to_owned();
             let lexer = Lexer {
                 iter: content.chars().peekable(),
                 col: 1,
@@ -124,7 +125,10 @@ fn main() -> ExitCode {
                     writeln!(
                         result,
                         "{:?} located at {}:{}:{}",
-                        token.kind, filepath, token.row, token.col
+                        token.kind,
+                        filepath.display(),
+                        token.row,
+                        token.col
                     )
                     .unwrap();
                 }
@@ -137,7 +141,10 @@ fn main() -> ExitCode {
                     writeln!(
                         result,
                         "{:?} located at {}:{}:{}",
-                        stmt.kind, filepath, stmt.row, stmt.col
+                        stmt.kind,
+                        filepath.display(),
+                        stmt.row,
+                        stmt.col
                     )
                     .unwrap();
                 }
