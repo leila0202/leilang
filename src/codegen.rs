@@ -92,7 +92,6 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
                     match &expr.ty {
                         Type::Float => {
                             if expr.ty == Type::Float {
-                                println!("should be float lit");
                                 writeln!(code, "movsd xmm0, [rsp]").unwrap();
                                 writeln!(code, "add rsp, 8").unwrap();
                                 writeln!(code, "cvttsd2si rcx, xmm0").unwrap();

@@ -267,7 +267,7 @@ fn main() -> ExitCode {
         let codegen_logs = logger::take_captured();
 
         if stage == "codegen" || stage == "all" {
-            let _ = writeln!(result, "{}", code);
+            let _ = write!(result, "{}", code);
             check_snapshot(
                 "codegen",
                 filepath.as_path(),

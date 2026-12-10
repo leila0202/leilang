@@ -5,4 +5,3 @@ mainCRTStartup:
 sub rsp, 40
 mov rcx, 0
 call ExitProcess
-
