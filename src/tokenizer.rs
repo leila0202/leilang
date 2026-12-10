@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use crate::logger::{LogLevel, log};
+
 #[derive(Debug, PartialEq, Clone)]
 pub enum OpKind {
     Assign,
@@ -102,12 +104,16 @@ fn lex_number(
         }
 
         if dot_count > 1 {
-            eprintln!(
-                "\x1b[31mError:\x1b[0m {}:{}:{} wrong formated float {}",
-                filepath.display(),
-                row_old,
-                col_old + final_digit.len() - 1,
-                final_digit
+            log(
+                "tokenizer",
+                LogLevel::Error,
+                format!(
+                    "{}:{}:{} wrong formated float {}",
+                    filepath.display(),
+                    row_old,
+                    col_old + final_digit.len() - 1,
+                    final_digit
+                ),
             );
             lexer.iter.next();
             lexer.col += final_digit.len() - 1;

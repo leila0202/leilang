@@ -2,7 +2,10 @@
 
 use std::path::Path;
 
-use crate::tokenizer::{LitKind, OpKind, Token, TokenKind};
+use crate::{
+    logger::{LogLevel, log},
+    tokenizer::{LitKind, OpKind, Token, TokenKind},
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Type {
@@ -56,22 +59,30 @@ pub fn parse(tokens: Vec<Token>, filepath: &Path) -> Vec<Stmt> {
                     val if val == "return" => {
                         parse_kw_return(filepath, &mut token_iter, &mut stmt);
                     }
-                    _ => eprintln!(
-                        "\x1b[31mError:\x1b[0m {}:{}:{} Unknown Keyword {}",
-                        filepath.display(),
-                        token.row,
-                        token.col,
-                        kw
+                    _ => log(
+                        "parser",
+                        LogLevel::Error,
+                        format!(
+                            "{}:{}:{} Unknown Keywoard {}",
+                            filepath.display(),
+                            token.row,
+                            token.col,
+                            kw
+                        ),
                     ),
                 },
 
                 other => {
-                    eprintln!(
-                        "\x1b[31mError:\x1b[0m {}:{}:{} Unknown TokenKind in parser {:?}",
-                        filepath.display(),
-                        token.row,
-                        token.col,
-                        other
+                    log(
+                        "parser",
+                        LogLevel::Error,
+                        format!(
+                            "{}:{}:{} Unknown TokenKind in parser {:?}",
+                            filepath.display(),
+                            token.row,
+                            token.col,
+                            other
+                        ),
                     );
                 }
             }
@@ -132,12 +143,16 @@ fn parse_primary(
         }),
 
         TokenKind::Lit(other) => {
-            eprintln!(
-                "\x1b[31mError:\x1b[0m {}:{}:{} Unexpected Argument Literal {:?}",
-                filepath.display(),
-                token.row,
-                token.col,
-                other
+            log(
+                "parser",
+                LogLevel::Error,
+                format!(
+                    "{}:{}:{} Unexpected Argument Literal {:?}",
+                    filepath.display(),
+                    token.row,
+                    token.col,
+                    other
+                ),
             );
             None
         }
@@ -159,12 +174,16 @@ fn parse_primary(
             }
         }
         other => {
-            eprintln!(
-                "\x1b[31mError:\x1b[0m {}:{}:{} Unknown TokenKind for arg {:?}",
-                filepath.display(),
-                token.row,
-                token.col,
-                other
+            log(
+                "parser",
+                LogLevel::Error,
+                format!(
+                    "{}:{}:{} Unknown TokenKind for arg {:?}",
+                    filepath.display(),
+                    token.row,
+                    token.col,
+                    other
+                ),
             );
             None
         }
@@ -185,11 +204,15 @@ fn parse_expr(
                 let row = lhs.row;
                 let col = lhs.col;
                 if lhs.ty != rhs.ty {
-                    eprintln!(
-                        "\x1b[31mError:\x1b[0m {}:{}:{} Mixed float and Int literals",
-                        filepath.display(),
-                        row,
-                        col
+                    log(
+                        "parser",
+                        LogLevel::Error,
+                        format!(
+                            "{}:{}:{} Mixed float and Int Literals",
+                            filepath.display(),
+                            row,
+                            col
+                        ),
                     );
                     return None;
                 }
