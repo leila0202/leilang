@@ -7,11 +7,10 @@ A native compiler for my own **LeiLang** programming language (`.lei`), built fr
 * **[x] Lexer:**
   * Tokenizes keywords (`int`, `float`, `if`, `while`, `for`, `return`, `char`, `string`), identifiers, integer literals, basic operators, Parens, Braces, Quotes and newlines with `row:col` tracking and lexical error diagnostics.
 * **[x] Parser:**
-  * Builds an AST supporting void `return`, `return <int>` and `return <int +/- int>` statements with syntax error recovery.
+  * Builds an AST supporting void `return`, `return <int>` and `return <int/float +/-/*/div int/float>` statements with syntax error recovery.
 * **[x] Code Generation:**
   * Emits standalone Windows x64 NASM assembly (`-nostdlib`, exiting cleanly via `ExitProcess` from `kernel32.dll`).
-* **[ ] Assembler & Linker Integration:**
-  * Routes generated `.asm` files into `build/` (done); next step is automating `nasm` and `ld` / `gcc -nostdlib` execution directly inside the compiler to produce `.exe` binaries automatically.
+* **[x] Assembler & Linker Integration:**
 * **[x] Testing:**
   * Custom stage-agnostic snapshot test suite (`lexer`, `parser`, `codegen`, `all`) supporting `-u` snapshot updates and test filtering.
 
