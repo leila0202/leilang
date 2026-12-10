@@ -1,0 +1,35 @@
+section .text
+global mainCRTStartup
+extern ExitProcess
+mainCRTStartup: 
+sub rsp, 40
+mov rax, 4621819117588971520
+movq xmm0, rax
+sub rsp, 8
+movsd [rsp], xmm0
+mov rax, 4618441417868443648
+movq xmm0, rax
+sub rsp, 8
+movsd [rsp], xmm0
+mov rax, 4611686018427387904
+movq xmm0, rax
+sub rsp, 8
+movsd [rsp], xmm0
+movsd xmm1, [rsp]
+add rsp, 8
+movsd xmm0, [rsp]
+add rsp, 8
+divsd xmm0, xmm1
+sub rsp, 8
+movsd [rsp], xmm0
+movsd xmm1, [rsp]
+add rsp, 8
+movsd xmm0, [rsp]
+add rsp, 8
+subsd xmm0, xmm1
+sub rsp, 8
+movsd [rsp], xmm0
+movsd xmm0, [rsp]
+add rsp, 8
+cvttsd2si rcx, xmm0
+call ExitProcess

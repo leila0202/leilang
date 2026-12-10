@@ -1,0 +1,7 @@
+Keyword("return") located at ./tests/inputs/float_precedence.lei:1:1
+Lit(Float(1.5)) located at ./tests/inputs/float_precedence.lei:1:8
+Op(Add) located at ./tests/inputs/float_precedence.lei:1:12
+Lit(Float(2.5)) located at ./tests/inputs/float_precedence.lei:1:14
+Op(Mul) located at ./tests/inputs/float_precedence.lei:1:18
+Lit(Float(2.0)) located at ./tests/inputs/float_precedence.lei:1:20
+Eof located at ./tests/inputs/float_precedence.lei:1:23

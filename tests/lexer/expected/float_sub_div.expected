@@ -1,0 +1,7 @@
+Keyword("return") located at ./tests/inputs/float_sub_div.lei:1:1
+Lit(Float(10.0)) located at ./tests/inputs/float_sub_div.lei:1:8
+Op(Sub) located at ./tests/inputs/float_sub_div.lei:1:13
+Lit(Float(6.0)) located at ./tests/inputs/float_sub_div.lei:1:15
+Op(Div) located at ./tests/inputs/float_sub_div.lei:1:19
+Lit(Float(2.0)) located at ./tests/inputs/float_sub_div.lei:1:21
+Eof located at ./tests/inputs/float_sub_div.lei:1:24

@@ -1,0 +1,1 @@
+Return(Some(Expr { kind: BinOp(Expr { kind: FloatLit(1.5), ty: Float, row: 1, col: 8 }, Expr { kind: BinOp(Expr { kind: FloatLit(2.5), ty: Float, row: 1, col: 14 }, Expr { kind: FloatLit(2.0), ty: Float, row: 1, col: 20 }, Mul), ty: Float, row: 1, col: 14 }, Add), ty: Float, row: 1, col: 8 })) located at ./tests/inputs/float_precedence.lei:1:1

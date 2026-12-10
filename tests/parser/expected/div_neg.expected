@@ -1,0 +1,1 @@
+Return(Some(Expr { kind: BinOp(Expr { kind: BinOp(Expr { kind: IntLit(-20), ty: Int, row: 1, col: 9 }, Expr { kind: IntLit(4), ty: Int, row: 1, col: 14 }, Div), ty: Int, row: 1, col: 9 }, Expr { kind: IntLit(8), ty: Int, row: 1, col: 18 }, Add), ty: Int, row: 1, col: 9 })) located at ./tests/inputs/div_neg.lei:1:1

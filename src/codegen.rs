@@ -48,6 +48,25 @@ pub fn gen_expr(expr: &Expr, asm: &mut Vec<u8>) {
                     }
                 }
 
+                OpKind::Mul => {
+                    if lhs.ty == Type::Int {
+                        writeln!(asm, "imul rax, rbx").unwrap();
+                    }
+                    if lhs.ty == Type::Float {
+                        writeln!(asm, "mulsd xmm0, xmm1").unwrap();
+                    }
+                }
+
+                OpKind::Div => {
+                    if lhs.ty == Type::Int {
+                        writeln!(asm, "cqo").unwrap();
+                        writeln!(asm, "idiv rbx").unwrap();
+                    }
+                    if lhs.ty == Type::Float {
+                        writeln!(asm, "divsd xmm0, xmm1").unwrap();
+                    }
+                }
+
                 _other => {
                     todo!()
                 }

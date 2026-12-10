@@ -1,0 +1,1 @@
+Return(Some(Expr { kind: BinOp(Expr { kind: IntLit(5), ty: Int, row: 1, col: 8 }, Expr { kind: BinOp(Expr { kind: IntLit(5), ty: Int, row: 1, col: 12 }, Expr { kind: IntLit(2), ty: Int, row: 1, col: 16 }, Mul), ty: Int, row: 1, col: 12 }, Add), ty: Int, row: 1, col: 8 })) located at ./tests/inputs/muladdreturn.lei:1:1

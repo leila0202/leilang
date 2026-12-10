@@ -41,8 +41,8 @@ fn check_snapshot(
     captured: &str,
     failed_tests: &mut Vec<String>,
     update: bool,
-    fail: &mut bool,
-) {
+) -> bool {
+    let mut fail = false;
     failed_tests.push(format_msg(
         "tester",
         &LogLevel::Info,
@@ -80,7 +80,7 @@ fn check_snapshot(
     let mut err_msg: Vec<String> = vec![];
 
     if *result != expected {
-        *fail = true;
+        fail = true;
         let lines = zip(result.lines(), expected.lines());
         let mut i = 0;
         for (a, b) in lines {
@@ -131,6 +131,7 @@ fn check_snapshot(
         ));
     }
     result.clear();
+    fail
 }
 
 fn main() -> ExitCode {
@@ -224,14 +225,13 @@ fn main() -> ExitCode {
                 )
                 .unwrap();
             }
-            check_snapshot(
+            fail = check_snapshot(
                 "lexer",
                 filepath.as_path(),
                 &mut result,
                 &lexer_logs,
                 &mut failed_tests,
                 update,
-                &mut fail,
             );
         }
 
@@ -251,14 +251,13 @@ fn main() -> ExitCode {
                 .unwrap();
             }
 
-            check_snapshot(
+            fail = check_snapshot(
                 "parser",
                 filepath.as_path(),
                 &mut result,
                 &parser_logs,
                 &mut failed_tests,
                 update,
-                &mut fail,
             );
         }
 
@@ -268,14 +267,13 @@ fn main() -> ExitCode {
 
         if stage == "codegen" || stage == "all" {
             let _ = write!(result, "{}", code);
-            check_snapshot(
+            fail = check_snapshot(
                 "codegen",
                 filepath.as_path(),
                 &mut result,
                 &codegen_logs,
                 &mut failed_tests,
                 update,
-                &mut fail,
             );
         }
 

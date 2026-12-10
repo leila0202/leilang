@@ -1,0 +1,1 @@
+Return(Some(Expr { kind: BinOp(Expr { kind: FloatLit(10.0), ty: Float, row: 1, col: 8 }, Expr { kind: BinOp(Expr { kind: FloatLit(6.0), ty: Float, row: 1, col: 15 }, Expr { kind: FloatLit(2.0), ty: Float, row: 1, col: 21 }, Div), ty: Float, row: 1, col: 15 }, Sub), ty: Float, row: 1, col: 8 })) located at ./tests/inputs/float_sub_div.lei:1:1

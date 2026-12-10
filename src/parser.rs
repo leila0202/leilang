@@ -122,6 +122,25 @@ fn parse_kw_return(
     }
 }
 
+fn parse_muldiv(
+    filepath: &Path,
+    token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
+) -> Option<Expr> {
+    let mut lhs = parse_primary(filepath, token_iter)?;
+    while let Some(next_token) = token_iter.peek() {
+        match next_token.kind {
+            TokenKind::Op(ref op @ (OpKind::Mul | OpKind::Div)) => {
+                let op = op.clone();
+                token_iter.next();
+                let rhs = parse_primary(filepath, token_iter)?;
+                lhs = make_binop(filepath, lhs, rhs, op)?;
+            }
+            _ => break,
+        }
+    }
+    Some(lhs)
+}
+
 fn parse_primary(
     filepath: &Path,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
@@ -190,39 +209,43 @@ fn parse_primary(
     }
 }
 
+fn make_binop(filepath: &Path, lhs: Expr, rhs: Expr, op: OpKind) -> Option<Expr> {
+    let row = lhs.row;
+    let col = lhs.col;
+    if lhs.ty != rhs.ty {
+        log(
+            "parser",
+            LogLevel::Error,
+            format!(
+                "{}:{}:{} Mixed float and Int Literals",
+                filepath.display(),
+                row,
+                col
+            ),
+        );
+        return None;
+    }
+    let ty = lhs.ty;
+    Some(Expr {
+        kind: ExprKind::BinOp(Box::new(lhs), Box::new(rhs), op),
+        ty,
+        row,
+        col,
+    })
+}
+
 fn parse_expr(
     filepath: &Path,
     token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
 ) -> Option<Expr> {
-    let mut lhs = parse_primary(filepath, token_iter)?;
+    let mut lhs = parse_muldiv(filepath, token_iter)?;
     while let Some(next_token) = token_iter.peek() {
         match next_token.kind {
             TokenKind::Op(ref op @ (OpKind::Add | OpKind::Sub)) => {
                 let op = op.clone();
                 token_iter.next();
-                let rhs = parse_primary(filepath, token_iter)?;
-                let row = lhs.row;
-                let col = lhs.col;
-                if lhs.ty != rhs.ty {
-                    log(
-                        "parser",
-                        LogLevel::Error,
-                        format!(
-                            "{}:{}:{} Mixed float and Int Literals",
-                            filepath.display(),
-                            row,
-                            col
-                        ),
-                    );
-                    return None;
-                }
-                let ty = lhs.ty;
-                lhs = Expr {
-                    kind: ExprKind::BinOp(Box::new(lhs), Box::new(rhs), op),
-                    ty,
-                    row,
-                    col,
-                };
+                let rhs = parse_muldiv(filepath, token_iter)?;
+                lhs = make_binop(filepath, lhs, rhs, op)?;
             }
             _ => break,
         }
