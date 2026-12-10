@@ -5,7 +5,7 @@ A native compiler for my own **LeiLang** programming language (`.lei`), built fr
 ## Project Roadmap
 
 * **[x] Lexer:**
-  * Tokenizes keywords (`int`, `float`, `if`, `while`, `for`, `return`, `char`, `string`), identifiers, integer literals, basic operators, Parens, Braces, Quotes and newlines with `row:col` tracking and lexical error diagnostics.
+  * Tokenizes keywords (`int`, `float`, `if`, `while`, `for`, `return`, `char`, `string`), identifiers, integer literals, float literals , basic operators, Parens, Braces, Quotes and newlines with `row:col` tracking and lexical error diagnostics.
 * **[x] Parser:**
   * Builds an AST supporting void `return`, `return <int>` and `return <int/float +/-/*/div int/float>` statements with syntax error recovery.
 * **[x] Code Generation:**
@@ -36,7 +36,7 @@ Source (.lei) -> Lexer (Tokens) -> Parser (AST) -> Codegen (x86-64 NASM)
 
 * **Rust:** Latest stable toolchain (`cargo` and `rustc`) (if you want to compile it from source)
 * **NASM:** Netwide Assembler (`nasm`) for assembling `win64` object files
-* **Linker:** MSYS2 UCRT64 (`ld` or `gcc` with `-nostdlib`) for linking against `kernel32.dll`
+* **Linker:** MSYS2 UCRT64 (`ld`) for linking against `kernel32.dll`
 
 ### Building from Source
 
@@ -62,7 +62,7 @@ Or using the compiled executable directly:
 ./target/release/leilang.exe <filepath.lei> [-o <output>]
 ```
 
-*(Currently generates x86-64 NASM assembly in `build/`, ready to be assembled with `nasm -f win64` and linked with `gcc -nostdlib ... -lkernel32`.)*
+*(Currently generates `.exe` file in `build/` wit intermediate `.obj` and `.asm` file)*
 
 ### Running Tests
 
