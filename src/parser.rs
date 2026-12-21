@@ -4,24 +4,28 @@ use std::path::Path;
 
 use crate::{
     logger::{LogLevel, log},
+    parser::StmtKind::ExprStmt,
     tokenizer::{LitKind, OpKind, Token, TokenKind},
 };
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub enum Type {
     Int,
     Float,
+    #[default]
     Unknown,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub enum ExprKind {
     IntLit(i64),
     FloatLit(f64),
     BinOp(Box<Expr>, Box<Expr>, OpKind),
+    FunCall(String, Vec<Expr>),
+    #[default]
     Error,
 }
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Expr {
     pub kind: ExprKind,
     pub ty: Type,
@@ -31,6 +35,7 @@ pub struct Expr {
 #[derive(Clone, Debug, PartialEq)]
 pub enum StmtKind {
     Return(Option<Expr>),
+    ExprStmt(Expr),
     Error,
 }
 
@@ -39,6 +44,151 @@ pub struct Stmt {
     pub kind: StmtKind,
     pub row: usize,
     pub col: usize,
+}
+
+fn parse_funcall(
+    filepath: &Path,
+    name: &str,
+    row: usize,
+    col: usize,
+    token_iter: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
+    stmt: &mut Stmt,
+) {
+    token_iter.next();
+    let mut args: Vec<Expr> = vec![];
+    loop {
+        if let Some(token) = token_iter.peek() {
+            match token.kind {
+                TokenKind::Newline => {
+                    token_iter.next();
+                    continue;
+                }
+
+                TokenKind::CParen => {
+                    token_iter.next();
+                    break;
+                }
+
+                TokenKind::Eof => {
+                    log(
+                        "parser",
+                        LogLevel::Error,
+                        format!(
+                            "{}:{}:{} Missing closing paren",
+                            filepath.display(),
+                            token.row,
+                            token.col
+                        ),
+                    );
+                    token_iter.next();
+                    return;
+                }
+                TokenKind::Comma => {
+                    println!("is comma");
+                    token_iter.next();
+                    let next = token_iter.peek();
+                    if let Some(token) = next {
+                        match token.kind {
+                            TokenKind::Lit(_) | TokenKind::Ident(_) | TokenKind::Newline => {}
+                            _ => {
+                                log(
+                                    "parser",
+                                    LogLevel::Error,
+                                    format!(
+                                        "{}:{}:{} Expected Literal, Identifier or newline but got {:?}",
+                                        filepath.display(),
+                                        token.row,
+                                        token.col,
+                                        token.kind
+                                    ),
+                                );
+                                return;
+                            }
+                        }
+                    }
+                    continue;
+                }
+
+                TokenKind::Lit(_) | TokenKind::Op(_) => {
+                    let expr = parse_expr(filepath, token_iter);
+
+                    if let Some(ref arg) = expr {
+                        args.push(arg.clone());
+                    } else {
+                        stmt.kind = StmtKind::Error;
+                        return;
+                    }
+                    if let Some(next) = token_iter.peek() {
+                        match next.kind {
+                            TokenKind::Newline => {
+                                token_iter.next();
+                                if let Some(next) = token_iter.peek() {
+                                    match &next.kind {
+                                        TokenKind::CParen | TokenKind::Comma | TokenKind::Op(_) => {
+                                        }
+
+                                        _ => {
+                                            log(
+                                                "parser",
+                                                LogLevel::Error,
+                                                format!(
+                                                    "{}:{}:{} Expected closing Paren or comma or OP but got {:?}",
+                                                    filepath.display(),
+                                                    next.row,
+                                                    next.col,
+                                                    next.kind
+                                                ),
+                                            );
+                                            return;
+                                        }
+                                    }
+                                }
+                            }
+
+                            TokenKind::Comma | TokenKind::CParen | TokenKind::Op(_) => {}
+
+                            _ => {
+                                log(
+                                    "parser",
+                                    LogLevel::Error,
+                                    format!(
+                                        "{}:{}:{} Expected closing Paren or comma but got {:?}",
+                                        filepath.display(),
+                                        next.row,
+                                        next.col,
+                                        next.kind
+                                    ),
+                                );
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                _ => {
+                    log(
+                        "parser",
+                        LogLevel::Error,
+                        format!(
+                            "{}:{}:{} Unknown argument {:?}",
+                            filepath.display(),
+                            token.row,
+                            token.col,
+                            token.kind
+                        ),
+                    );
+                }
+            }
+        }
+    }
+    let expr = Expr {
+        kind: ExprKind::FunCall(name.to_owned(), args.clone()),
+        ty: Type::Unknown,
+        row,
+        col,
+    };
+
+    stmt.kind = ExprStmt(expr);
 }
 
 pub fn parse(tokens: Vec<Token>, filepath: &Path) -> Vec<Stmt> {
@@ -63,7 +213,7 @@ pub fn parse(tokens: Vec<Token>, filepath: &Path) -> Vec<Stmt> {
                         "parser",
                         LogLevel::Error,
                         format!(
-                            "{}:{}:{} Unknown Keywoard {}",
+                            "{}:{}:{} Unknown Keyword {}",
                             filepath.display(),
                             token.row,
                             token.col,
@@ -71,6 +221,21 @@ pub fn parse(tokens: Vec<Token>, filepath: &Path) -> Vec<Stmt> {
                         ),
                     ),
                 },
+
+                TokenKind::Ident(ident) => {
+                    if let Some(next) = token_iter.peek()
+                        && next.kind == TokenKind::OParen
+                    {
+                        parse_funcall(
+                            filepath,
+                            &ident,
+                            token.row,
+                            token.col,
+                            &mut token_iter,
+                            &mut stmt,
+                        );
+                    }
+                }
 
                 other => {
                     log(
@@ -192,6 +357,7 @@ fn parse_primary(
                 _other => todo!(),
             }
         }
+
         other => {
             log(
                 "parser",

@@ -1,0 +1,5 @@
+Ident("println") located at ./tests/inputs/print_float.lei:1:1
+OParen located at ./tests/inputs/print_float.lei:1:8
+Lit(Float(4.4)) located at ./tests/inputs/print_float.lei:1:9
+CParen located at ./tests/inputs/print_float.lei:1:12
+Eof located at ./tests/inputs/print_float.lei:1:13

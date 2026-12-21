@@ -1,0 +1,6 @@
+Ident("println") located at ./tests/inputs/print_neg.lei:1:1
+OParen located at ./tests/inputs/print_neg.lei:1:8
+Op(Sub) located at ./tests/inputs/print_neg.lei:1:9
+Lit(Int(50)) located at ./tests/inputs/print_neg.lei:1:10
+CParen located at ./tests/inputs/print_neg.lei:1:12
+Eof located at ./tests/inputs/print_neg.lei:1:13

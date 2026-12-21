@@ -1,0 +1,48 @@
+section .text
+global mainCRTStartup
+extern ExitProcess
+mainCRTStartup: 
+sub rsp, 40
+extern GetStdHandle
+extern WriteFile
+mov rax, 4616639978017495450
+movq xmm0, rax
+sub rsp, 8
+movsd [rsp], xmm0
+pop rax
+sub rsp, 64
+lea rdi, [rsp + 63]
+mov rcx, 0
+mov r10, rax
+test r10, r10
+jns .positive
+neg rax
+.positive:
+mov rbx, 10
+.loop:
+xor rdx, rdx
+div rbx
+add dl, '0'
+mov [rdi], dl
+dec rdi
+test rax, rax
+jnz .loop
+test r10, r10
+jns .skip_minus
+mov byte [rdi], '-'
+dec rdi
+.skip_minus:
+inc rdi
+mov ecx, -11
+mov r12, rdi
+call GetStdHandle
+lea r8, [rsp + 64]
+sub r8, r12
+mov rcx, rax
+mov rdx, rdi
+lea r9, [rsp + 40]
+mov qword [rsp + 32], 0
+call WriteFile
+add rsp, 64
+mov rcx, 0
+call ExitProcess

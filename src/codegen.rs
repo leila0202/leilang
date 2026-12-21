@@ -81,6 +81,7 @@ pub fn gen_expr(expr: &Expr, asm: &mut Vec<u8>) {
             }
         }
         ExprKind::Error => todo!(),
+        ExprKind::FunCall(_, exprs) => todo!(),
     }
 }
 
@@ -89,9 +90,10 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
         return None;
     }
     let mut code = Vec::new();
+    writeln!(code, "default rel").unwrap();
     writeln!(code, "section .text").unwrap();
     writeln!(code, "global mainCRTStartup").unwrap();
-    writeln!(code, "extern ExitProcess").unwrap();
+    writeln!(code, "extern __imp_ExitProcess").unwrap();
     writeln!(code, "mainCRTStartup: ").unwrap();
     writeln!(code, "sub rsp, 40").unwrap();
     for stmt in &stmts {
@@ -102,7 +104,7 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
             StmtKind::Return(expr) => match expr {
                 None => {
                     writeln!(code, "mov rcx, 0").unwrap();
-                    writeln!(code, "call ExitProcess").unwrap();
+                    writeln!(code, "call [rel __imp_ExitProcess]").unwrap();
                     break;
                 }
 
@@ -124,6 +126,58 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
                     writeln!(code, "call ExitProcess").unwrap();
                 }
             },
+            StmtKind::ExprStmt(expr) => match &expr.kind {
+                ExprKind::FunCall(name, exprs) => match name.as_str() {
+                    "print" => {
+                        writeln!(code, "extern __imp_GetStdHandle").unwrap();
+                        writeln!(code, "extern __imp_WriteFile").unwrap();
+
+                        for expr in exprs {
+                            gen_expr(expr, &mut code);
+                            writeln!(code, "pop rax").unwrap();
+                            writeln!(code, "sub rsp, 80").unwrap();
+                            writeln!(code, "lea rdi, [rsp + 79]").unwrap();
+                            writeln!(code, "mov rcx, 0").unwrap();
+                            writeln!(code, "mov r10, rax").unwrap();
+                            writeln!(code, "test r10, r10").unwrap();
+                            writeln!(code, "jns .positive").unwrap();
+                            writeln!(code, "neg rax").unwrap();
+                            writeln!(code, ".positive:").unwrap();
+                            writeln!(code, "mov rbx, 10").unwrap();
+                            writeln!(code, ".loop:").unwrap();
+                            writeln!(code, "xor rdx, rdx").unwrap();
+                            writeln!(code, "div rbx").unwrap();
+                            writeln!(code, "add dl, '0'").unwrap();
+                            writeln!(code, "mov [rdi], dl").unwrap();
+                            writeln!(code, "dec rdi").unwrap();
+                            writeln!(code, "test rax, rax").unwrap();
+                            writeln!(code, "jnz .loop").unwrap();
+                            writeln!(code, "test r10, r10").unwrap();
+                            writeln!(code, "jns .skip_minus").unwrap();
+                            writeln!(code, "mov byte [rdi], '-'").unwrap();
+                            writeln!(code, "dec rdi").unwrap();
+                            writeln!(code, ".skip_minus:").unwrap();
+                            writeln!(code, "inc rdi").unwrap();
+                            writeln!(code, "mov ecx, -11").unwrap();
+                            writeln!(code, "mov r12, rdi").unwrap();
+                            writeln!(code, "call [rel __imp_GetStdHandle]").unwrap();
+                            writeln!(code, "lea r8, [rsp + 80]").unwrap();
+                            writeln!(code, "sub r8, r12").unwrap();
+                            writeln!(code, "mov rcx, rax").unwrap();
+                            writeln!(code, "mov rdx, rdi").unwrap();
+                            writeln!(code, "lea r9, [rsp + 40]").unwrap();
+                            writeln!(code, "mov qword [rsp + 32], 0").unwrap();
+                            writeln!(code, "call [rel __imp_WriteFile]").unwrap();
+                            writeln!(code, "add rsp, 80").unwrap();
+                        }
+                    }
+                    _ => {
+                        todo!()
+                    }
+                },
+
+                _ => todo!(),
+            },
         }
     }
     if !matches!(
@@ -134,7 +188,7 @@ pub fn codegen(stmts: Vec<Stmt>) -> Option<String> {
         })
     ) {
         writeln!(code, "mov rcx, 0").unwrap();
-        writeln!(code, "call ExitProcess").unwrap();
+        writeln!(code, "call [rel __imp_ExitProcess]").unwrap();
     }
 
     Some(String::from_utf8(code).unwrap())

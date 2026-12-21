@@ -1,0 +1,1 @@
+ExprStmt(Expr { kind: FunCall("println", [Expr { kind: BinOp(Expr { kind: IntLit(5), ty: Int, row: 1, col: 9 }, Expr { kind: IntLit(7), ty: Int, row: 1, col: 13 }, Sub), ty: Int, row: 1, col: 9 }]), ty: Unknown, row: 1, col: 1 }) located at ./tests/inputs/print_arit.lei:1:1

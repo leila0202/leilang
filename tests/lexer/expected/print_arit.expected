@@ -1,0 +1,7 @@
+Ident("println") located at ./tests/inputs/print_arit.lei:1:1
+OParen located at ./tests/inputs/print_arit.lei:1:8
+Lit(Int(5)) located at ./tests/inputs/print_arit.lei:1:9
+Op(Sub) located at ./tests/inputs/print_arit.lei:1:11
+Lit(Int(7)) located at ./tests/inputs/print_arit.lei:1:13
+CParen located at ./tests/inputs/print_arit.lei:1:14
+Eof located at ./tests/inputs/print_arit.lei:1:15
