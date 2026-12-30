@@ -1,0 +1,5 @@
+Ident("println") located at ./tests/inputs/print_multidigit.lei:1:1
+OParen located at ./tests/inputs/print_multidigit.lei:1:8
+Lit(Int(102030)) located at ./tests/inputs/print_multidigit.lei:1:9
+CParen located at ./tests/inputs/print_multidigit.lei:1:15
+Eof located at ./tests/inputs/print_multidigit.lei:1:16

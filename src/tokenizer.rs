@@ -2,7 +2,7 @@ use std::path::Path;
 
 use crate::logger::{LogLevel, log};
 
-#[derive(Debug, PartialEq, Clone)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum OpKind {
     Assign,
     Add,
@@ -120,7 +120,7 @@ fn lex_number(
             return TokenKind::Error;
         }
 
-        final_digit += &digit.to_string();
+        final_digit.push(*digit);
 
         lexer.iter.next();
     }
@@ -257,7 +257,7 @@ pub fn token_next(lexer: &mut Lexer, filepath: &Path) -> Token {
                     if !char.is_alphanumeric() && char != &'_' {
                         break;
                     }
-                    final_char += &char.to_string();
+                    final_char.push(*char);
                     lexer.iter.next();
                 }
 

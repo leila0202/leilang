@@ -1,5 +1,6 @@
 use std::cell::RefCell;
 
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum LogLevel {
     Info,
     Warn,

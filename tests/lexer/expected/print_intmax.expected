@@ -1,0 +1,5 @@
+Ident("println") located at ./tests/inputs/print_intmax.lei:1:1
+OParen located at ./tests/inputs/print_intmax.lei:1:8
+Lit(Int(9223372036854775807)) located at ./tests/inputs/print_intmax.lei:1:9
+CParen located at ./tests/inputs/print_intmax.lei:1:28
+Eof located at ./tests/inputs/print_intmax.lei:1:29

@@ -1,0 +1,7 @@
+Ident("println") located at ./tests/inputs/print_div.lei:1:1
+OParen located at ./tests/inputs/print_div.lei:1:8
+Lit(Int(10)) located at ./tests/inputs/print_div.lei:1:9
+Op(Div) located at ./tests/inputs/print_div.lei:1:11
+Lit(Int(3)) located at ./tests/inputs/print_div.lei:1:12
+CParen located at ./tests/inputs/print_div.lei:1:13
+Eof located at ./tests/inputs/print_div.lei:1:14

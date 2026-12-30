@@ -112,8 +112,8 @@ fn parse_funcall(
                 TokenKind::Lit(_) | TokenKind::Op(_) => {
                     let expr = parse_expr(filepath, token_iter);
 
-                    if let Some(ref arg) = expr {
-                        args.push(arg.clone());
+                    if let Some(arg) = expr {
+                        args.push(arg);
                     } else {
                         stmt.kind = StmtKind::Error;
                         return;
@@ -182,7 +182,7 @@ fn parse_funcall(
         }
     }
     let expr = Expr {
-        kind: ExprKind::FunCall(name.to_owned(), args.clone()),
+        kind: ExprKind::FunCall(name.to_owned(), args),
         ty: Type::Unknown,
         row,
         col,
@@ -256,7 +256,7 @@ pub fn parse(tokens: Vec<Token>, filepath: &Path) -> Vec<Stmt> {
         } else {
             break stmts;
         }
-        stmts.push(stmt.clone());
+        stmts.push(stmt);
     }
 }
 
@@ -295,7 +295,7 @@ fn parse_muldiv(
     while let Some(next_token) = token_iter.peek() {
         match next_token.kind {
             TokenKind::Op(ref op @ (OpKind::Mul | OpKind::Div)) => {
-                let op = op.clone();
+                let op = *op;
                 token_iter.next();
                 let rhs = parse_primary(filepath, token_iter)?;
                 lhs = make_binop(filepath, lhs, rhs, op)?;
@@ -408,7 +408,7 @@ fn parse_expr(
     while let Some(next_token) = token_iter.peek() {
         match next_token.kind {
             TokenKind::Op(ref op @ (OpKind::Add | OpKind::Sub)) => {
-                let op = op.clone();
+                let op = *op;
                 token_iter.next();
                 let rhs = parse_muldiv(filepath, token_iter)?;
                 lhs = make_binop(filepath, lhs, rhs, op)?;

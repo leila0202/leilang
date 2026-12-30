@@ -1,0 +1,5 @@
+Ident("println") located at ./tests/inputs/print_zero.lei:1:1
+OParen located at ./tests/inputs/print_zero.lei:1:8
+Lit(Int(0)) located at ./tests/inputs/print_zero.lei:1:9
+CParen located at ./tests/inputs/print_zero.lei:1:10
+Eof located at ./tests/inputs/print_zero.lei:1:11
