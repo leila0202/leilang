@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::process::ExitCode;
 
-fn usage(programname: &String) {
+fn usage(programname: &str) {
     println!("      Usage:");
     println!("      {} <input.lei> [-o output]", programname);
 }
@@ -28,6 +28,8 @@ fn main() -> ExitCode {
     }
 
     let mut filepath: Option<PathBuf> = None;
+
+    let thirdparty_path = "./thirdparty-bins/";
 
     let mut output_path = PathBuf::new();
     while let Some(arg) = args.next() {
@@ -181,9 +183,10 @@ fn main() -> ExitCode {
         format!("Generated {}", asm_path),
     );
 
-    let mut cmd = Command::new("nasm");
+    let mut cmd = Command::new(thirdparty_path.to_owned() + "nasm");
+
     let cmd = cmd
-        .args(["-f", "win64", "-w+all"])
+        .args(["-f", "win64", "-w+all", "-w-reloc-rel-dword"])
         .arg(asm_path)
         .arg("-o")
         .arg(obj_path);
@@ -195,16 +198,26 @@ fn main() -> ExitCode {
         .join(" ");
     let output = cmd.output().expect("should run");
 
+    let mut prog_name = Path::new(cmd.get_program())
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy();
+
+    let mut log_level = LogLevel::Info;
+
     if output.status.success() {
         log(
             "compiler",
             LogLevel::Info,
-            format!("{} {}", cmd.get_program().display(), args),
+            format!("{} {}", prog_name, args),
         );
         for line in String::from_utf8_lossy(&output.stderr).lines() {
             if line.contains("warn") {
-                log(cmd.get_program().display(), LogLevel::Warn, line);
+                log_level = LogLevel::Warn;
+            } else if line.contains("error") {
+                log_level = LogLevel::Error;
             }
+            log(&prog_name, log_level, line);
         }
 
         log(
@@ -215,7 +228,7 @@ fn main() -> ExitCode {
     } else {
         for line in String::from_utf8_lossy(&output.stderr).lines() {
             if line.contains("error") {
-                log(cmd.get_program().display(), LogLevel::Error, line);
+                log(&prog_name, LogLevel::Error, line);
             }
         }
 
@@ -236,15 +249,19 @@ fn main() -> ExitCode {
         .join(" ");
     let output = cmd.output().expect("should run");
 
+    prog_name = Path::new(cmd.get_program())
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy();
     if output.status.success() {
         log(
             "compiler",
             LogLevel::Info,
-            format!("{} {}", cmd.get_program().display(), args),
+            format!("{} {}", prog_name, args),
         );
         for line in String::from_utf8_lossy(&output.stderr).lines() {
             if line.contains("warn") {
-                log(cmd.get_program().display(), LogLevel::Warn, line);
+                log(&prog_name, LogLevel::Warn, line);
             }
         }
 
