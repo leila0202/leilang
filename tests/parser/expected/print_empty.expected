@@ -1,0 +1,1 @@
+ExprStmt(Expr { kind: FunCall("print", []), ty: Unknown, row: 1, col: 1 }) located at ./tests/inputs/print_empty.lei:1:1

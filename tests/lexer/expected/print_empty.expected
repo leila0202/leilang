@@ -1,0 +1,4 @@
+Ident("print") located at ./tests/inputs/print_empty.lei:1:1
+OParen located at ./tests/inputs/print_empty.lei:1:6
+CParen located at ./tests/inputs/print_empty.lei:1:7
+Eof located at ./tests/inputs/print_empty.lei:1:8

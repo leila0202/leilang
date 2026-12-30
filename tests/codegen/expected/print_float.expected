@@ -61,18 +61,17 @@ section .text
 
         add     rsp, 80
 
-        sub     rsp, 40
-        mov     byte [rsp], 10
+        sub     rsp, 48
+        mov     byte [rsp + 40], 10
         mov     rcx, -11
         call    GetStdHandle
 
-        lea     r8, [rsp + 40]
-        sub     r8, r12
         mov     rcx, rax
-        mov     rdx, rdi
-        lea     r9, [rsp + 40]
+        lea     rdx, [rsp + 40]
+        mov     r8, 1
+        lea     r9, [rsp + 44]
         mov     qword [rsp + 32], 0
         call    WriteFile
-        add     rsp 40
+        add     rsp, 48
         mov     rcx, 0
         call    ExitProcess
